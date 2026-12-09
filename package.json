@@ -1,0 +1,19 @@
+{
+  "name": "b2b-cosmetics-frontend",
+  "private": true,
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:web": "turbo run dev --filter=@b2b/web",
+    "dev:admin": "turbo run dev --filter=@b2b/admin",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.14"
+  }
+}
