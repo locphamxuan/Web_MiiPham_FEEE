@@ -21,7 +21,7 @@ Trước tiên deploy API theo `docs/deployment.md` của repo BE và có URL d�
 
 1. `netlify login` → `netlify init` (hoặc "Add new site → Import from Git" trên app.netlify.com).
 2. **Base directory = `apps/admin`**. Lệnh build và thư mục publish đọc từ [apps/admin/netlify.toml](../apps/admin/netlify.toml). Plugin Next.js của Netlify được áp dụng tự động.
-3. Biến môi trường: `API_URL = https://<api>.vercel.app`, `COREPACK_ENABLE_DOWNLOAD_PROMPT = 0`.
+3. Biến môi trường: `API_URL = https://<api>.vercel.app`, `NEXT_PUBLIC_WEB_URL = https://<web>.vercel.app` (dùng để tạo link báo giá gửi khách), `COREPACK_ENABLE_DOWNLOAD_PROMPT = 0`.
 4. Deploy: `netlify deploy --build --prod`.
 
 > Hai app chạy được trên cả 2 nền tảng: mỗi app đều có `vercel.json` và `netlify.toml`.
