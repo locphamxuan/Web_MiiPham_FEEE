@@ -5,7 +5,7 @@ import { KeyRound, Lock, Pencil, Plus, Unlock, UserCog } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { Permission } from '@b2b/shared';
+import { Permission, RoleCode, staffPasswordSchema } from '@b2b/shared';
 import { RequirePerm } from '@/components/forbidden';
 import { Badge, Button, Card, ConfirmDialog, DataTable, Dialog, EmptyState, Field, Input, PageHeader, Select } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -16,7 +16,7 @@ import { useMut } from '@/lib/hooks';
 import { useStaffList } from '@/lib/staff';
 import type { Role, Staff } from '@/lib/types';
 
-const password = z.string().min(8, 'Mật khẩu tối thiểu 8 ký tự').max(128);
+const password = staffPasswordSchema;
 const staffSchema = z.object({
   email: z.string().trim().toLowerCase().email('Email không hợp lệ'),
   fullName: z.string().trim().min(2, 'Nhập họ tên').max(120),
@@ -98,7 +98,7 @@ function StaffDialog({ editing, onClose }: { editing?: Staff; onClose: () => voi
 
 function PasswordDialog({ staff, onClose }: { staff: Staff; onClose: () => void }) {
   const { register, handleSubmit, formState } = useForm<{ password: string }>({ resolver: zodResolver(z.object({ password })), defaultValues: { password: '' } });
-  const m = useMut((v: { password: string }) => api(`/admin/staff/${staff.id}/password`, { method: 'POST', body: v }), { success: 'Đã đặt lại mật khẩu', onSuccess: onClose });
+  const m = useMut((v: { password: string }) => api(`/admin/staff/${staff.id}/password`, { method: 'POST', body: v }), { success: 'Đã đặt lại mật khẩu', invalidate: [['staff']], onSuccess: onClose });
   const submit = handleSubmit((v) => m.mutate(v));
   return (
     <Dialog
@@ -122,6 +122,7 @@ function PasswordDialog({ staff, onClose }: { staff: Staff; onClose: () => void 
         <Field label="Mật khẩu mới" required error={formState.errors.password?.message}>
           <Input type="password" autoComplete="new-password" {...register('password')} />
         </Field>
+        <p className="mt-2 text-xs text-muted">Tối thiểu 10 ký tự, gồm cả chữ và số. Đặt lại mật khẩu cũng mở khoá tài khoản bị tạm khoá do nhập sai.</p>
       </form>
     </Dialog>
   );
@@ -173,14 +174,28 @@ export default function StaffPage() {
               ),
             },
             { key: 'r', header: 'Vai trò', cell: (s) => <Badge tone={s.role.code === 'OWNER' ? 'purple' : 'blue'}>{s.role.name}</Badge> },
-            { key: 's', header: 'Trạng thái', cell: (s) => (s.isActive ? <Badge tone="green">Hoạt động</Badge> : <Badge tone="red">Đã khoá</Badge>) },
+            {
+              key: 's',
+              header: 'Trạng thái',
+              cell: (s) =>
+                !s.isActive ? (
+                  <Badge tone="red">Đã khoá</Badge>
+                ) : s.lockedUntil && new Date(s.lockedUntil) > new Date() ? (
+                  <span title={`Nhập sai mật khẩu nhiều lần, tự mở lúc ${formatDate(s.lockedUntil, true)}. Đặt lại mật khẩu để mở ngay.`}>
+                    <Badge tone="yellow">Tạm khoá đăng nhập</Badge>
+                  </span>
+                ) : (
+                  <Badge tone="green">Hoạt động</Badge>
+                ),
+            },
             { key: 'l', header: 'Đăng nhập gần nhất', cell: (s) => <span className="text-xs">{formatDate(s.lastLoginAt, true)}</span> },
             { key: 'c', header: 'Ngày tạo', cell: (s) => <span className="text-xs text-muted">{formatDate(s.createdAt)}</span> },
             {
               key: 'a',
               header: '',
               className: 'text-right',
-              cell: (s) => (
+              // Only an owner may change owner accounts (enforced by the API as well).
+              cell: (s) => s.role.code === RoleCode.Owner && me.roleCode !== RoleCode.Owner ? null : (
                 <div className="flex justify-end">
                   <Button size="icon" variant="ghost" aria-label="Sửa" title="Sửa" onClick={() => setDialog({ editing: s })}>
                     <Pencil className="h-3.5 w-3.5" />

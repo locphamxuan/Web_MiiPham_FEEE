@@ -1,8 +1,9 @@
 'use client';
-import { ChevronDown, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Sparkles, X } from 'lucide-react';
+import { ChevronDown, KeyRound, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Sparkles, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { ChangePasswordDialog } from '@/components/change-password-dialog';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/format';
 import { NAV, ROLE_LABEL } from '@/lib/nav';
@@ -71,6 +72,7 @@ function Brand({ collapsed }: { collapsed: boolean }) {
 function UserMenu() {
   const { me, logout } = useAuth();
   const [open, setOpen] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -100,11 +102,20 @@ function UserMenu() {
             <p className="font-medium">{me.fullName}</p>
             <p className="truncate text-muted">{me.email}</p>
           </div>
-          <button role="menuitem" type="button" onClick={() => logout()} className="mt-1 flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm text-red-600 hover:bg-red-50">
+          <button
+            role="menuitem"
+            type="button"
+            onClick={() => (setOpen(false), setChangingPassword(true))}
+            className="mt-1 flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm hover:bg-brand-50"
+          >
+            <KeyRound className="h-4 w-4" /> Đổi mật khẩu
+          </button>
+          <button role="menuitem" type="button" onClick={() => logout()} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm text-red-600 hover:bg-red-50">
             <LogOut className="h-4 w-4" /> Đăng xuất
           </button>
         </div>
       )}
+      {changingPassword && <ChangePasswordDialog onClose={() => setChangingPassword(false)} />}
     </div>
   );
 }

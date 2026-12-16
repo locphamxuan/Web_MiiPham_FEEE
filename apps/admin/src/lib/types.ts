@@ -361,8 +361,10 @@ export interface Staff {
   phone: string | null;
   isActive: boolean;
   lastLoginAt: string | null;
+  /** Set while the account is temporarily locked after repeated failed logins. */
+  lockedUntil: string | null;
   createdAt: string;
-  role: { id: string; code: string; name: string };
+  role: { id: string; code: string; name: string; permissions: string[] };
 }
 
 export interface AuditLog {
