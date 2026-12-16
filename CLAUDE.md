@@ -7,8 +7,10 @@
 - **Split commits by context** – one logical change per commit (e.g. shared components, one feature area, config, deploy). Never one giant commit.
 - Commit messages: English, concise, Conventional Commits style (`feat(web): ...`, `fix(admin): ...`).
 - **No co-author lines and no AI/tool attribution** in commit messages or PR descriptions – authorship stays with the repository owner.
-- Commit only when the owner asks; push the branch after committing.
-- Run typecheck/build and remove temporary files and dead code before committing.
+- **Commit and push on your own once the work is verified** – no need to ask first. Author is the repository owner only: no `Co-Authored-By`, no AI/tool attribution.
+- **Verify thoroughly before every commit**: typecheck, tests and the build of both apps must pass; remove temporary files and dead code.
+- **CI must be green**: reproduce the CI job from a clean checkout (fresh `pnpm install --frozen-lockfile`, no local `.env`/`node_modules`/`.next`), e.g. in a `node:22` container, because a warm machine hides missing build-script approvals. After pushing, check the GitHub Actions run for the pushed commit and fix any failure immediately.
+- New dependencies with install scripts must be added to `allowBuilds` in `pnpm-workspace.yaml` (pnpm 12 fails the install otherwise).
 
 ## Stack & layout
 

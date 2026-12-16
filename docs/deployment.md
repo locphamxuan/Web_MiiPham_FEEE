@@ -36,7 +36,7 @@ Quay lại service API trên Render (tab **Environment**), đặt `CORS_ORIGINS=
 
 ## CI/CD
 
-- **CI** – [.github/workflows/ci.yml](../.github/workflows/ci.yml): typecheck, test và build cả `web` lẫn `admin` cho mọi pull request và mỗi lần push vào `dev`/`main`.
+- **CI** – [.github/workflows/ci.yml](../.github/workflows/ci.yml): typecheck, test và build cả `web` lẫn `admin` ở mọi lần push lên bất kỳ nhánh nào (check gắn với commit nên pull request cũng thấy).
 - **CD** – Vercel tự deploy: push vào nhánh production (mặc định `main`) → bản Production; mỗi pull request → một bản Preview có link riêng.
 - Nên bật branch protection cho `dev`/`main`, bắt buộc check `Typecheck, tests, build (web + admin)` trước khi merge.
 
