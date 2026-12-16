@@ -1,0 +1,7 @@
+# Netlify: set "Base directory" = apps/web. The Next.js runtime (@netlify/plugin-nextjs) is applied automatically.
+[build]
+  command = "cd ../.. && corepack pnpm turbo run build --filter=@b2b/web"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
