@@ -1,5 +1,5 @@
 import {
-  BarChart3, Bot, Boxes, ClipboardList, FileText, FolderTree, Image as ImageIcon, LayoutDashboard, type LucideIcon, Megaphone, Mic2, MonitorPlay,
+  BarChart3, Boxes, ClipboardList, FileText, FolderTree, Image as ImageIcon, LayoutDashboard, type LucideIcon, Megaphone, Mic2, MonitorPlay,
   Newspaper, Package, Radio, ReceiptText, ScrollText, Settings, ShieldCheck, Tags, Truck, UserCog, Users,
 } from 'lucide-react';
 import { Permission } from '@b2b/shared';
@@ -47,7 +47,7 @@ export const NAV: NavGroup[] = [
     items: [
       { href: '/marketing/bai-dang', label: 'Bài đăng MXH', icon: Megaphone, perm: P.MarketingRead },
       { href: '/marketing/quang-cao', label: 'Quảng cáo', icon: MonitorPlay, perm: P.AdsManage },
-      { href: '/marketing/noi-dung-ai', label: 'Nội dung AI', icon: Bot, perm: P.MarketingRead },
+      { href: '/marketing/noi-dung-ai', label: 'Nội dung AI', icon: ScrollText, perm: P.MarketingRead },
       { href: '/marketing/kenh', label: 'Kênh', icon: Radio, perm: P.MarketingRead },
       { href: '/marketing/brand-voice', label: 'Brand voice', icon: Mic2, perm: P.MarketingRead },
     ],
