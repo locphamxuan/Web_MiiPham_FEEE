@@ -1,0 +1,57 @@
+'use client';
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { formatNumber, formatVnd } from '@/lib/format';
+import type { Range } from './date-range';
+
+/** Fills missing days so the chart has a continuous x axis. */
+export function fillSeries(series: { day: string; orders: number; revenue: number }[], range: Range) {
+  const map = new Map(series.map((s) => [s.day, s]));
+  const out: { day: string; label: string; orders: number; revenue: number }[] = [];
+  const start = new Date(`${range.from}T00:00:00`);
+  const end = new Date(`${range.to}T00:00:00`);
+  for (let d = start; d <= end && out.length < 400; d = new Date(d.getTime() + 86_400_000)) {
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const s = map.get(key);
+    out.push({ day: key, label: `${d.getDate()}/${d.getMonth() + 1}`, orders: s?.orders ?? 0, revenue: s?.revenue ?? 0 });
+  }
+  return out;
+}
+
+const compact = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} tỷ` : n >= 1e6 ? `${(n / 1e6).toFixed(1)} tr` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
+
+export function RevenueChart({ data, height = 260 }: { data: { label: string; revenue: number; orders: number }[]; height?: number }) {
+  return (
+    <ResponsiveContainer width="100%" height={height}>
+      <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+        <defs>
+          <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#e8467f" stopOpacity={0.35} />
+            <stop offset="100%" stopColor="#e8467f" stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        <CartesianGrid stroke="#f0e1e8" vertical={false} />
+        <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#7a6a72' }} tickLine={false} axisLine={false} minTickGap={16} />
+        <YAxis tickFormatter={compact} tick={{ fontSize: 11, fill: '#7a6a72' }} tickLine={false} axisLine={false} width={48} />
+        <Tooltip
+          formatter={(v, name) => (name === 'revenue' ? [formatVnd(Number(v)), 'Doanh thu'] : [formatNumber(Number(v)), 'Số đơn'])}
+          contentStyle={{ borderRadius: 10, borderColor: '#f0e1e8', fontSize: 12 }}
+        />
+        <Area type="monotone" dataKey="revenue" stroke="#d6275f" strokeWidth={2} fill="url(#rev)" />
+      </AreaChart>
+    </ResponsiveContainer>
+  );
+}
+
+export function OrdersBarChart({ data, height = 200 }: { data: { label: string; orders: number }[]; height?: number }) {
+  return (
+    <ResponsiveContainer width="100%" height={height}>
+      <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+        <CartesianGrid stroke="#f0e1e8" vertical={false} />
+        <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#7a6a72' }} tickLine={false} axisLine={false} minTickGap={16} />
+        <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#7a6a72' }} tickLine={false} axisLine={false} width={32} />
+        <Tooltip formatter={(v) => [formatNumber(Number(v)), 'Số đơn']} contentStyle={{ borderRadius: 10, borderColor: '#f0e1e8', fontSize: 12 }} />
+        <Bar dataKey="orders" fill="#f272a1" radius={[4, 4, 0, 0]} />
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
