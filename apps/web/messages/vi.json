@@ -322,11 +322,14 @@
     "reset": "Đặt lại mật khẩu",
     "resetSuccess": "Đặt lại mật khẩu thành công. Vui lòng đăng nhập lại.",
     "passwordMismatch": "Mật khẩu nhập lại không khớp",
-    "passwordMin": "Mật khẩu tối thiểu 8 ký tự",
+    "passwordMin": "Tối thiểu 8 ký tự, gồm cả chữ và số",
     "missingToken": "Liên kết không hợp lệ hoặc thiếu mã xác thực.",
     "verifyTitle": "Xác minh email",
     "verifying": "Đang xác minh email...",
     "verified": "Email của bạn đã được xác minh. Cảm ơn bạn!",
+    "claimed": "Tài khoản đã được kích hoạt và liên kết với lịch sử đặt hàng của email này. Mời bạn đăng nhập.",
+    "claimPendingTitle": "Kiểm tra hộp thư của bạn",
+    "goToLogin": "Đến trang đăng nhập",
     "backToLogin": "Quay lại đăng nhập",
     "processing": "Đang xử lý..."
   },
@@ -355,7 +358,12 @@
     "backToOrders": "Về danh sách đơn hàng",
     "backToRfqs": "Về danh sách yêu cầu",
     "memberSince": "Thành viên từ {date}",
-    "loggedOut": "Đã đăng xuất"
+    "loggedOut": "Đã đăng xuất",
+    "deleteTitle": "Xoá tài khoản",
+    "deleteDesc": "Thông tin cá nhân (họ tên, email, số điện thoại, doanh nghiệp, địa chỉ) sẽ bị xoá vĩnh viễn và bạn không thể đăng nhập lại. Đơn hàng đã đặt vẫn được cửa hàng lưu theo quy định kế toán.",
+    "deleteConfirmLabel": "Nhập mật khẩu để xác nhận",
+    "deleteButton": "Xoá vĩnh viễn tài khoản",
+    "deleted": "Tài khoản của bạn đã được xoá"
   },
   "cms": {
     "news": "Tin tức",

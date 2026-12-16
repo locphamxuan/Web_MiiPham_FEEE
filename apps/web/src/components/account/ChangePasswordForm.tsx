@@ -3,8 +3,9 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { changePasswordSchema } from '@b2b/shared';
 import { api } from '@/lib/api';
-import { errorMessage } from '@/lib/form';
+import { errorMessage, zodFieldErrors } from '@/lib/form';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Field';
@@ -19,9 +20,9 @@ export function ChangePasswordForm() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const errs: typeof errors = {};
+    const parsed = changePasswordSchema.safeParse({ currentPassword: form.currentPassword, newPassword: form.newPassword });
+    const errs: typeof errors = parsed.success ? {} : zodFieldErrors(parsed.error);
     if (!form.currentPassword) errs.currentPassword = t('currentPassword');
-    if (form.newPassword.length < 8 || form.newPassword.length > 128) errs.newPassword = t('passwordMin');
     if (form.confirm !== form.newPassword) errs.confirm = t('passwordMismatch');
     setErrors(errs);
     if (Object.keys(errs).length) return;

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { passwordSchema } from '@b2b/shared';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/form';
 import { Button } from '@/components/ui/Button';
@@ -23,7 +24,8 @@ export function ResetPasswordForm({ token }: { token: string }) {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const errs: typeof errors = {};
-    if (password.length < 8 || password.length > 128) errs.password = t('passwordMin');
+    const check = passwordSchema.safeParse(password);
+    if (!check.success) errs.password = check.error.issues[0]?.message ?? t('passwordMin');
     if (confirm !== password) errs.confirm = t('passwordMismatch');
     setErrors(errs);
     if (Object.keys(errs).length) return;

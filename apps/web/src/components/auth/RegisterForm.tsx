@@ -1,7 +1,9 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { MailCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { registerSchema } from '@b2b/shared';
@@ -19,6 +21,8 @@ export function RegisterForm({ next }: { next: string }) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Email already has guest orders: the account is activated only after the owner confirms from the inbox.
+  const [pending, setPending] = useState<string | null>(null);
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
 
   const submit = async (e: React.FormEvent) => {
@@ -32,7 +36,12 @@ export function RegisterForm({ next }: { next: string }) {
     setFormError(null);
     setBusy(true);
     try {
-      await api('/store/auth/register', { method: 'POST', body: parsed.data });
+      const res = await api<{ pendingVerification?: boolean; message?: string }>('/store/auth/register', { method: 'POST', body: parsed.data });
+      if (res?.pendingVerification) {
+        setPending(res.message ?? '');
+        setBusy(false);
+        return;
+      }
       await reload();
       toast.success(t('registerSuccess'));
       router.replace(next);
@@ -42,6 +51,19 @@ export function RegisterForm({ next }: { next: string }) {
       setBusy(false);
     }
   };
+
+  if (pending !== null) {
+    return (
+      <div className="text-center" role="status">
+        <MailCheck className="mx-auto size-12 text-brand-600" aria-hidden />
+        <h2 className="mt-3 font-semibold text-ink">{t('claimPendingTitle')}</h2>
+        <p className="mt-2 text-sm text-ink">{pending}</p>
+        <Link href="/dang-nhap" className="mt-5 inline-block text-sm font-medium text-brand-700 hover:underline">
+          {t('goToLogin')}
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={submit} noValidate className="space-y-4">

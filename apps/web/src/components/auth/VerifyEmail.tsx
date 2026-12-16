@@ -12,16 +12,16 @@ import { Spinner } from '@/components/ui/Spinner';
 export function VerifyEmail({ token }: { token: string }) {
   const t = useTranslations('auth');
   const { reload } = useAuth();
-  const [state, setState] = useState<{ status: 'loading' | 'ok' | 'error'; message?: string }>({ status: token ? 'loading' : 'error', message: token ? undefined : t('missingToken') });
+  const [state, setState] = useState<{ status: 'loading' | 'ok' | 'error'; message?: string; claimed?: boolean }>({ status: token ? 'loading' : 'error', message: token ? undefined : t('missingToken') });
   const started = useRef(false);
 
   useEffect(() => {
     if (!token || started.current) return;
     started.current = true; // tokens are single-use: never post twice (React strict mode)
-    api('/store/auth/verify-email', { method: 'POST', body: { token } })
-      .then(() => {
-        setState({ status: 'ok' });
-        void reload();
+    api<{ claimed?: boolean }>('/store/auth/verify-email', { method: 'POST', body: { token } })
+      .then((res) => {
+        setState({ status: 'ok', claimed: res?.claimed });
+        if (!res?.claimed) void reload();
       })
       .catch((err) => setState({ status: 'error', message: errorMessage(err) }));
   }, [token, reload]);
@@ -30,8 +30,8 @@ export function VerifyEmail({ token }: { token: string }) {
   return (
     <div className="text-center" role="status">
       {state.status === 'ok' ? <CheckCircle2 className="mx-auto size-12 text-emerald-500" aria-hidden /> : <XCircle className="mx-auto size-12 text-red-500" aria-hidden />}
-      <p className="mt-3 text-sm text-ink">{state.status === 'ok' ? t('verified') : state.message}</p>
-      <Link href={state.status === 'ok' ? '/tai-khoan' : '/dang-nhap'} className="mt-5 inline-block text-sm font-medium text-brand-700 hover:underline">
+      <p className="mt-3 text-sm text-ink">{state.status === 'ok' ? (state.claimed ? t('claimed') : t('verified')) : state.message}</p>
+      <Link href={state.status === 'ok' && !state.claimed ? '/tai-khoan' : '/dang-nhap'} className="mt-5 inline-block text-sm font-medium text-brand-700 hover:underline">
         {t('backToLogin')}
       </Link>
     </div>
