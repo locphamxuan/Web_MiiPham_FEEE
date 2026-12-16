@@ -7,6 +7,7 @@ import { CartProvider } from '@/providers/CartProvider';
 import { AuthProvider } from '@/providers/AuthProvider';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
+import { ContactDock } from '@/components/layout/ContactDock';
 import { SITE_URL } from '@/lib/site';
 import './globals.css';
 
@@ -14,9 +15,9 @@ const font = Be_Vietnam_Pro({ subsets: ['vietnamese', 'latin'], weight: ['400', 
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: 'Rosé B2B – Phân phối mỹ phẩm sỉ', template: '%s | Rosé B2B' },
+  title: { default: 'Công ty XQ – Phân phối mỹ phẩm sỉ', template: '%s | Công ty XQ' },
   description: 'Nền tảng phân phối mỹ phẩm sỉ chính hãng cho spa, salon, cửa hàng và đại lý.',
-  openGraph: { type: 'website', locale: 'vi_VN', siteName: 'Rosé B2B' },
+  openGraph: { type: 'website', locale: 'vi_VN', siteName: 'Công ty XQ' },
 };
 
 export const viewport: Viewport = { themeColor: '#d6275f' };
@@ -37,6 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 {children}
               </main>
               <Footer />
+              <ContactDock />
             </CartProvider>
           </AuthProvider>
         </NextIntlClientProvider>

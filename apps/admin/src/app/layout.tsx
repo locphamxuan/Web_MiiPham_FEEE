@@ -5,7 +5,7 @@ import './globals.css';
 
 const font = Be_Vietnam_Pro({ subsets: ['vietnamese', 'latin'], weight: ['400', '500', '600', '700'], variable: '--font-be-vietnam' });
 
-export const metadata: Metadata = { title: { default: 'Quản trị – Rosé B2B', template: '%s | Quản trị Rosé B2B' }, robots: { index: false } };
+export const metadata: Metadata = { title: { default: 'Quản trị – Công ty XQ', template: '%s | Quản trị Công ty XQ' }, robots: { index: false } };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
