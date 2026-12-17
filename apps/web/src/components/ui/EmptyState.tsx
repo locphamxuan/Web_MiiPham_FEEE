@@ -1,6 +1,6 @@
 import { cn } from '@/lib/format';
 
-export function EmptyState({ icon, title, description, action, className }: { icon?: React.ReactNode; title: string; description?: string; action?: React.ReactNode; className?: string }) {
+export function EmptyState({ icon, title, description, action, className }: Readonly<{ icon?: React.ReactNode; title: string; description?: string; action?: React.ReactNode; className?: string }>) {
   return (
     <div className={cn('flex flex-col items-center justify-center rounded-card border border-dashed border-line bg-white px-6 py-14 text-center', className)}>
       {icon && <div className="mb-3 text-stone-400 [&_svg]:size-8 [&_svg]:stroke-[1.5]" aria-hidden>{icon}</div>}

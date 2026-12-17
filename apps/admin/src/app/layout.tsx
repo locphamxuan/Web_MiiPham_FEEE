@@ -7,7 +7,7 @@ const font = Be_Vietnam_Pro({ subsets: ['vietnamese', 'latin'], weight: ['400', 
 
 export const metadata: Metadata = { title: { default: 'Quản trị – Công ty XQ', template: '%s | Quản trị Công ty XQ' }, robots: { index: false } };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="vi" className={font.variable}>
       <body>

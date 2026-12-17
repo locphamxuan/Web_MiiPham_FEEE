@@ -3,7 +3,7 @@ import { AppShell } from '@/components/app-shell';
 import { Spinner } from '@/components/ui';
 import { AuthGate } from '@/lib/auth';
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+export default function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <AuthGate
       fallback={

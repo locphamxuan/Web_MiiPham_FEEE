@@ -22,17 +22,30 @@ function Wrap({ id, label, error, hint, required, className, children }: FieldWr
         </label>
       )}
       {children}
-      {error ? (
-        <p id={`${id}-error`} className="text-xs text-red-600" role="alert">
-          {error}
-        </p>
-      ) : hint ? (
-        <p id={`${id}-hint`} className="text-xs text-muted">
-          {hint}
-        </p>
-      ) : null}
+      <FieldMessage id={id} error={error} hint={hint} />
     </div>
   );
+}
+
+function FieldMessage({ id, error, hint }: Readonly<{ id: string; error?: string; hint?: React.ReactNode }>) {
+  if (error) {
+    return (
+      <p id={`${id}-error`} className="text-xs text-red-600" role="alert">
+        {error}
+      </p>
+    );
+  }
+  if (!hint) return null;
+  return (
+    <p id={`${id}-hint`} className="text-xs text-muted">
+      {hint}
+    </p>
+  );
+}
+
+function describedBy(id: string, error?: string, hint?: React.ReactNode): string | undefined {
+  if (error) return `${id}-error`;
+  return hint ? `${id}-hint` : undefined;
 }
 
 type InputProps = React.InputHTMLAttributes<HTMLInputElement> & FieldWrapProps;
@@ -46,7 +59,7 @@ export function Input({ label, error, hint, required, className, id, ...rest }: 
         id={fid}
         required={required}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${fid}-error` : hint ? `${fid}-hint` : undefined}
+        aria-describedby={describedBy(fid, error, hint)}
         className={inputClass}
         {...rest}
       />
@@ -66,7 +79,7 @@ export function Textarea({ label, error, hint, required, className, id, rows = 3
         rows={rows}
         required={required}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${fid}-error` : hint ? `${fid}-hint` : undefined}
+        aria-describedby={describedBy(fid, error, hint)}
         className={inputClass}
         {...rest}
       />

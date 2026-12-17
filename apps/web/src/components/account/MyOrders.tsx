@@ -32,54 +32,58 @@ export function MyOrders() {
   }, [page]);
 
   const totalPages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
+
+  const renderContent = () => {
+    if (error) return <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</p>;
+    if (!data) return <Spinner label={tc('loading')} />;
+    if (data.items.length === 0) {
+      return <EmptyState icon={<Package className="size-6" />} title={t('noOrders')} action={<LinkButton href="/san-pham">{tc('viewAll')}</LinkButton>} />;
+    }
+    return (
+      <>
+        <ul className="space-y-3">
+          {data.items.map((o) => (
+            <li key={o.code}>
+              <Link
+                href={`/tai-khoan/don-hang/${o.code}?t=${o.accessToken}`}
+                className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-line bg-white p-4 transition hover:border-brand-300 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-brand-400"
+              >
+                <div>
+                  <p className="font-semibold text-ink">{o.code}</p>
+                  <p className="text-xs text-muted">
+                    {formatDate(o.createdAt, true)} · {t('itemsCount', { count: o.items.length })}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <OrderStatusBadge status={o.status} />
+                  <PaymentStatusBadge status={o.paymentStatus} />
+                  <span className="ml-2 font-semibold text-brand-700">{formatVnd(o.total)}</span>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {totalPages > 1 && (
+          <div className="flex items-center justify-center gap-3">
+            <Button variant="ghost" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} aria-label={tc('prev')}>
+              <ChevronLeft className="size-4" aria-hidden />
+            </Button>
+            <span className="text-sm text-muted">
+              {page} / {totalPages}
+            </span>
+            <Button variant="ghost" size="sm" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} aria-label={tc('next')}>
+              <ChevronRight className="size-4" aria-hidden />
+            </Button>
+          </div>
+        )}
+      </>
+    );
+  };
+
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">{t('orders')}</h1>
-      {error ? (
-        <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</p>
-      ) : !data ? (
-        <Spinner label={tc('loading')} />
-      ) : data.items.length === 0 ? (
-        <EmptyState icon={<Package className="size-6" />} title={t('noOrders')} action={<LinkButton href="/san-pham">{tc('viewAll')}</LinkButton>} />
-      ) : (
-        <>
-          <ul className="space-y-3">
-            {data.items.map((o) => (
-              <li key={o.code}>
-                <Link
-                  href={`/tai-khoan/don-hang/${o.code}?t=${o.accessToken}`}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-line bg-white p-4 transition hover:border-brand-300 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-brand-400"
-                >
-                  <div>
-                    <p className="font-semibold text-ink">{o.code}</p>
-                    <p className="text-xs text-muted">
-                      {formatDate(o.createdAt, true)} · {t('itemsCount', { count: o.items.length })}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <OrderStatusBadge status={o.status} />
-                    <PaymentStatusBadge status={o.paymentStatus} />
-                    <span className="ml-2 font-semibold text-brand-700">{formatVnd(o.total)}</span>
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-3">
-              <Button variant="ghost" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} aria-label={tc('prev')}>
-                <ChevronLeft className="size-4" aria-hidden />
-              </Button>
-              <span className="text-sm text-muted">
-                {page} / {totalPages}
-              </span>
-              <Button variant="ghost" size="sm" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} aria-label={tc('next')}>
-                <ChevronRight className="size-4" aria-hidden />
-              </Button>
-            </div>
-          )}
-        </>
-      )}
+      {renderContent()}
     </div>
   );
 }

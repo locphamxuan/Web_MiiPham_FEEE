@@ -15,7 +15,26 @@ import Link from 'next/link';
 type Props = { params: Promise<{ slug: string }> };
 
 const getProduct = (slug: string) => serverApi<ProductDetail>(`/store/products/${encodeURIComponent(slug)}`, { revalidate: 60 });
-const plain = (html: string | null | undefined) => (html ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+function stripTags(html: string): string {
+  let out = '';
+  let pos = 0;
+  for (;;) {
+    const open = html.indexOf('<', pos);
+    if (open === -1) break;
+    if (html[open + 1] === '>') {
+      out += html.slice(pos, open + 2);
+      pos = open + 2;
+      continue;
+    }
+    const close = html.indexOf('>', open + 1);
+    if (close === -1) break;
+    out += html.slice(pos, open) + ' ';
+    pos = close + 1;
+  }
+  return out + html.slice(pos);
+}
+
+const plain = (html: string | null | undefined) => stripTags(html ?? '').split(/\s/).filter(Boolean).join(' ');
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -38,7 +57,7 @@ const AVAILABILITY = {
   PRE_ORDER: 'https://schema.org/PreOrder',
 } as const;
 
-export default async function ProductPage({ params }: Props) {
+export default async function ProductPage({ params }: Readonly<Props>) {
   const { slug } = await params;
   const [p, related, t, tc, tl] = await Promise.all([
     getProduct(slug),
@@ -90,7 +109,7 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <div className="container-page pt-6">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replaceAll('<', String.raw`\u003c`) }} />
       <Breadcrumbs items={crumbs} />
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
         <ProductGallery images={p.images} name={p.name} />

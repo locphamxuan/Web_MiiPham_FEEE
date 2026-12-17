@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Pencil, Plus, Star, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Permission } from '@b2b/shared';
@@ -29,14 +29,14 @@ const itemSchema = z.object({
 });
 type ItemValues = z.infer<typeof itemSchema>;
 
-function ItemDialog({ supplierId, editing, existing, onClose }: { supplierId: string; editing?: SupplyItem; existing: string[]; onClose: () => void }) {
+function ItemDialog({ supplierId, editing, existing, onClose }: Readonly<{ supplierId: string; editing?: SupplyItem; existing: string[]; onClose: () => void }>) {
   const [variant, setVariant] = useState<PickedVariant | null>(null);
   const [picker, setPicker] = useState(false);
   const { register, handleSubmit, formState } = useForm<ItemValues>({
     resolver: zodResolver(itemSchema),
     defaultValues: {
       supplierSku: editing?.supplierSku ?? '',
-      costPrice: editing?.costPrice ?? NaN,
+      costPrice: editing?.costPrice ?? Number.NaN,
       moq: editing?.moq ?? 1,
       leadTimeDays: editing?.leadTimeDays ?? null,
       isPreferred: editing?.isPreferred ?? false,
@@ -125,127 +125,130 @@ export default function SupplierDetailPage() {
   const remove = useMut((itemId: string) => api(`/admin/supply-items/${itemId}`, { method: 'DELETE' }), { success: 'Đã xoá mặt hàng', invalidate: [['supplier', id]], onSuccess: () => setDel(null) });
   const canWrite = can(Permission.SupplierWrite);
 
-  return (
-    <RequirePerm perm={[Permission.SupplierRead, Permission.CostView]}>
-      {isLoading ? (
-        <LoadingBlock />
-      ) : error || !data ? (
-        <Alert tone="error">{errorMessage(error)}</Alert>
-      ) : (
-        <>
-          <PageHeader
-            back="/nha-cung-cap"
-            title={data.name}
-            badge={data.isActive ? <Badge tone="green">Đang hợp tác</Badge> : <Badge>Ngừng</Badge>}
-            description={`Mã ${data.code}`}
-            actions={
-              canWrite && (
-                <Button variant="outline" onClick={() => setEdit(true)}>
-                  <Pencil className="h-4 w-4" /> Sửa thông tin
-                </Button>
-              )
-            }
-          />
-          <div className="grid gap-5 xl:grid-cols-3">
-            <Card>
-              <CardHeader title="Thông tin liên hệ" />
-              <CardBody>
-                <DescriptionList
-                  items={[
-                    ['Người liên hệ', data.contactName],
-                    ['Điện thoại', data.phone],
-                    ['Email', data.email],
-                    ['Mã số thuế', data.taxCode],
-                    ['Địa chỉ', data.address],
-                    ['Ghi chú', data.note && <span className="whitespace-pre-line">{data.note}</span>],
-                  ]}
-                />
-              </CardBody>
-            </Card>
-            <Card className="xl:col-span-2">
-              <CardHeader
-                title="Mặt hàng cung cấp"
-                description="Giá nhập là dữ liệu nội bộ, không bao giờ hiển thị cho khách"
-                actions={
-                  canWrite && (
-                    <Button size="sm" variant="secondary" onClick={() => setItem({})}>
-                      <Plus className="h-3.5 w-3.5" /> Thêm mặt hàng
-                    </Button>
-                  )
-                }
-              />
-              <DataTable
-                rows={data.supplyItems}
-                rowKey={(i) => i.id}
-                empty={<EmptyState title="Chưa có mặt hàng" />}
-                columns={[
-                  {
-                    key: 'v',
-                    header: 'Sản phẩm',
-                    cell: (i) => (
-                      <div>
-                        <Link href={`/san-pham/${i.variant?.product.id}`} className="font-medium hover:text-brand-700">
-                          {i.variant?.product.name}
-                        </Link>
-                        <span className="block text-xs text-muted">
-                          {i.variant?.sku} · {i.variant?.name}
-                          {i.supplierSku && ` · Mã NCC: ${i.supplierSku}`}
-                        </span>
-                      </div>
-                    ),
-                  },
-                  { key: 'cost', header: 'Giá nhập', cell: (i) => <span className="font-medium tabular-nums">{formatVnd(i.costPrice)}</span> },
-                  { key: 'sell', header: 'Giá bán sỉ', cell: (i) => <span className="text-muted tabular-nums">{formatVnd(i.variant?.basePrice)}</span> },
-                  {
-                    key: 'margin',
-                    header: 'Biên LN',
-                    cell: (i) => {
-                      const sell = i.variant?.basePrice;
-                      if (!sell) return '—';
-                      const pct = ((sell - i.costPrice) / sell) * 100;
-                      return <span className={pct < 10 ? 'text-red-600' : 'text-emerald-700'}>{pct.toFixed(1)}%</span>;
-                    },
-                  },
-                  { key: 'moq', header: 'MOQ', cell: (i) => i.moq },
-                  { key: 'lead', header: 'Giao', cell: (i) => (i.leadTimeDays != null ? `${i.leadTimeDays} ngày` : '—') },
-                  {
-                    key: 'pref',
-                    header: 'Ưu tiên',
-                    cell: (i) => (i.isPreferred ? <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-label="Ưu tiên" /> : null),
-                  },
-                  {
-                    key: 'a',
-                    header: '',
-                    className: 'text-right',
-                    cell: (i) =>
-                      canWrite && (
-                        <div className="flex justify-end">
-                          <Button size="icon" variant="ghost" aria-label="Sửa" onClick={() => setItem({ editing: i })}>
-                            <Pencil className="h-3.5 w-3.5" />
-                          </Button>
-                          <Button size="icon" variant="ghost" aria-label="Xoá" onClick={() => setDel(i)}>
-                            <Trash2 className="h-3.5 w-3.5 text-red-500" />
-                          </Button>
-                        </div>
-                      ),
-                  },
+  let content: ReactNode;
+  if (isLoading) content = <LoadingBlock />;
+  else if (error || !data) content = <Alert tone="error">{errorMessage(error)}</Alert>;
+  else {
+    content = (
+      <>
+        <PageHeader
+          back="/nha-cung-cap"
+          title={data.name}
+          badge={data.isActive ? <Badge tone="green">Đang hợp tác</Badge> : <Badge>Ngừng</Badge>}
+          description={`Mã ${data.code}`}
+          actions={
+            canWrite && (
+              <Button variant="outline" onClick={() => setEdit(true)}>
+                <Pencil className="h-4 w-4" /> Sửa thông tin
+              </Button>
+            )
+          }
+        />
+        <div className="grid gap-5 xl:grid-cols-3">
+          <Card>
+            <CardHeader title="Thông tin liên hệ" />
+            <CardBody>
+              <DescriptionList
+                items={[
+                  ['Người liên hệ', data.contactName],
+                  ['Điện thoại', data.phone],
+                  ['Email', data.email],
+                  ['Mã số thuế', data.taxCode],
+                  ['Địa chỉ', data.address],
+                  ['Ghi chú', data.note && <span className="whitespace-pre-line">{data.note}</span>],
                 ]}
               />
-            </Card>
-          </div>
-          {edit && <SupplierDialog editing={data} onClose={() => setEdit(false)} />}
-          {item && <ItemDialog supplierId={data.id} editing={item.editing} existing={data.supplyItems?.map((i) => i.variantId) ?? []} onClose={() => setItem(null)} />}
-          <ConfirmDialog
-            open={!!del}
-            onClose={() => setDel(null)}
-            onConfirm={() => del && remove.mutate(del.id)}
-            loading={remove.isPending}
-            danger
-            title="Xoá mặt hàng khỏi nhà cung cấp?"
-            confirmText="Xoá"
-          />
-        </>
-      )}
+            </CardBody>
+          </Card>
+          <Card className="xl:col-span-2">
+            <CardHeader
+              title="Mặt hàng cung cấp"
+              description="Giá nhập là dữ liệu nội bộ, không bao giờ hiển thị cho khách"
+              actions={
+                canWrite && (
+                  <Button size="sm" variant="secondary" onClick={() => setItem({})}>
+                    <Plus className="h-3.5 w-3.5" /> Thêm mặt hàng
+                  </Button>
+                )
+              }
+            />
+            <DataTable
+              rows={data.supplyItems}
+              rowKey={(i) => i.id}
+              empty={<EmptyState title="Chưa có mặt hàng" />}
+              columns={[
+                {
+                  key: 'v',
+                  header: 'Sản phẩm',
+                  render: (i) => (
+                    <div>
+                      <Link href={`/san-pham/${i.variant?.product.id}`} className="font-medium hover:text-brand-700">
+                        {i.variant?.product.name}
+                      </Link>
+                      <span className="block text-xs text-muted">
+                        {i.variant?.sku} · {i.variant?.name}
+                        {i.supplierSku && ` · Mã NCC: ${i.supplierSku}`}
+                      </span>
+                    </div>
+                  ),
+                },
+                { key: 'cost', header: 'Giá nhập', render: (i) => <span className="font-medium tabular-nums">{formatVnd(i.costPrice)}</span> },
+                { key: 'sell', header: 'Giá bán sỉ', render: (i) => <span className="text-muted tabular-nums">{formatVnd(i.variant?.basePrice)}</span> },
+                {
+                  key: 'margin',
+                  header: 'Biên LN',
+                  render: (i) => {
+                    const sell = i.variant?.basePrice;
+                    if (!sell) return '—';
+                    const pct = ((sell - i.costPrice) / sell) * 100;
+                    return <span className={pct < 10 ? 'text-red-600' : 'text-emerald-700'}>{pct.toFixed(1)}%</span>;
+                  },
+                },
+                { key: 'moq', header: 'MOQ', render: (i) => i.moq },
+                { key: 'lead', header: 'Giao', render: (i) => (i.leadTimeDays != null ? `${i.leadTimeDays} ngày` : '—') },
+                {
+                  key: 'pref',
+                  header: 'Ưu tiên',
+                  render: (i) => (i.isPreferred ? <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-label="Ưu tiên" /> : null),
+                },
+                {
+                  key: 'a',
+                  header: '',
+                  className: 'text-right',
+                  render: (i) =>
+                    canWrite && (
+                      <div className="flex justify-end">
+                        <Button size="icon" variant="ghost" aria-label="Sửa" onClick={() => setItem({ editing: i })}>
+                          <Pencil className="h-3.5 w-3.5" />
+                        </Button>
+                        <Button size="icon" variant="ghost" aria-label="Xoá" onClick={() => setDel(i)}>
+                          <Trash2 className="h-3.5 w-3.5 text-red-500" />
+                        </Button>
+                      </div>
+                    ),
+                },
+              ]}
+            />
+          </Card>
+        </div>
+        {edit && <SupplierDialog editing={data} onClose={() => setEdit(false)} />}
+        {item && <ItemDialog supplierId={data.id} editing={item.editing} existing={data.supplyItems?.map((i) => i.variantId) ?? []} onClose={() => setItem(null)} />}
+        <ConfirmDialog
+          open={!!del}
+          onClose={() => setDel(null)}
+          onConfirm={() => del && remove.mutate(del.id)}
+          loading={remove.isPending}
+          danger
+          title="Xoá mặt hàng khỏi nhà cung cấp?"
+          confirmText="Xoá"
+        />
+      </>
+    );
+  }
+
+  return (
+    <RequirePerm perm={[Permission.SupplierRead, Permission.CostView]}>
+      {content}
     </RequirePerm>
   );
 }

@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function PostPage({ params }: Props) {
+export default async function PostPage({ params }: Readonly<Props>) {
   const { slug } = await params;
   const [post, t, tc] = await Promise.all([getPost(slug), getTranslations('cms'), getTranslations('common')]);
   if (!post) notFound();
@@ -40,7 +40,7 @@ export default async function PostPage({ params }: Props) {
   };
   return (
     <div className="container-page max-w-3xl pt-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replaceAll('<', String.raw`\u003c`) }} />
       <Breadcrumbs items={[{ label: tc('home'), href: '/' }, { label: t('news'), href: '/tin-tuc' }, { label: post.title }]} />
       <article>
         <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{post.title}</h1>

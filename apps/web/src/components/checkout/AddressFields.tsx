@@ -21,7 +21,7 @@ export interface ShippingValue {
 export const emptyContact: ContactValue = { fullName: '', phone: '', email: '', companyName: '', taxCode: '' };
 export const emptyShipping: ShippingValue = { address: '', ward: '', district: '', province: '' };
 
-export function ContactFields({ value, onChange, errors, prefix = 'contact', business = true }: { value: ContactValue; onChange: (v: ContactValue) => void; errors: FieldErrors; prefix?: string; business?: boolean }) {
+export function ContactFields({ value, onChange, errors, prefix = 'contact', business = true }: Readonly<{ value: ContactValue; onChange: (v: ContactValue) => void; errors: FieldErrors; prefix?: string; business?: boolean }>) {
   const t = useTranslations('checkout');
   const set = (k: keyof ContactValue) => (e: React.ChangeEvent<HTMLInputElement>) => onChange({ ...value, [k]: e.target.value });
   return (
@@ -39,7 +39,7 @@ export function ContactFields({ value, onChange, errors, prefix = 'contact', bus
   );
 }
 
-export function ShippingFields({ value, onChange, errors, prefix = 'shipping' }: { value: ShippingValue; onChange: (v: ShippingValue) => void; errors: FieldErrors; prefix?: string }) {
+export function ShippingFields({ value, onChange, errors, prefix = 'shipping' }: Readonly<{ value: ShippingValue; onChange: (v: ShippingValue) => void; errors: FieldErrors; prefix?: string }>) {
   const t = useTranslations('checkout');
   const set = (k: keyof ShippingValue) => (e: React.ChangeEvent<HTMLInputElement>) => onChange({ ...value, [k]: e.target.value });
   return (
@@ -52,7 +52,7 @@ export function ShippingFields({ value, onChange, errors, prefix = 'shipping' }:
   );
 }
 
-export function PaymentMethodField({ value, onChange }: { value: 'BANK_TRANSFER' | 'COD'; onChange: (v: 'BANK_TRANSFER' | 'COD') => void }) {
+export function PaymentMethodField({ value, onChange }: Readonly<{ value: 'BANK_TRANSFER' | 'COD'; onChange: (v: 'BANK_TRANSFER' | 'COD') => void }>) {
   const t = useTranslations('checkout');
   return (
     <fieldset className="grid gap-3 sm:grid-cols-2">
@@ -60,13 +60,11 @@ export function PaymentMethodField({ value, onChange }: { value: 'BANK_TRANSFER'
       {(['BANK_TRANSFER', 'COD'] as const).map((m) => (
         <label
           key={m}
-          className={`flex cursor-pointer gap-3 rounded-2xl border p-4 transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-400 ${value === m ? 'border-brand-500 bg-brand-50' : 'border-line bg-white hover:border-brand-300'}`}
+          className={`grid cursor-pointer grid-cols-[auto_1fr] gap-x-3 rounded-2xl border p-4 transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-400 ${value === m ? 'border-brand-500 bg-brand-50' : 'border-line bg-white hover:border-brand-300'}`}
         >
-          <input type="radio" name="paymentMethod" value={m} checked={value === m} onChange={() => onChange(m)} className="mt-1 accent-brand-600" />
-          <span>
-            <span className="block text-sm font-medium text-ink">{t(m)}</span>
-            <span className="mt-0.5 block text-xs text-muted">{t(`${m}_desc`)}</span>
-          </span>
+          <input type="radio" name="paymentMethod" value={m} checked={value === m} onChange={() => onChange(m)} className="row-span-2 mt-1 accent-brand-600" />
+          <span className="text-sm font-medium text-ink">{t(m)}</span>
+          <span className="mt-0.5 text-xs text-muted">{t(`${m}_desc`)}</span>
         </label>
       ))}
     </fieldset>

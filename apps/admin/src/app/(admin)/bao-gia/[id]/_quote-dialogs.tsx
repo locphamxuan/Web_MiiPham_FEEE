@@ -34,7 +34,7 @@ const quoteSchema = z.object({
 });
 type QuoteValues = z.infer<typeof quoteSchema>;
 
-export function CreateQuoteDialog({ rfq, onClose }: { rfq: Rfq; onClose: () => void }) {
+export function CreateQuoteDialog({ rfq, onClose }: Readonly<{ rfq: Rfq; onClose: () => void }>) {
   const suggestion = useQuery({ queryKey: ['quote-suggestion', rfq.id], queryFn: () => api<QuoteSuggestionLine[]>(`/admin/rfqs/${rfq.id}/quote-suggestion`) });
   const [picker, setPicker] = useState(false);
   const { register, control, handleSubmit, reset, watch, formState } = useForm<QuoteValues>({
@@ -46,7 +46,7 @@ export function CreateQuoteDialog({ rfq, onClose }: { rfq: Rfq; onClose: () => v
     if (suggestion.data) {
       reset((prev) => ({
         ...prev,
-        items: suggestion.data.map((s) => ({ variantId: s.variantId, productName: s.productName, variantName: s.variantName, sku: s.sku, qty: s.qty, unitPrice: s.listUnitPrice ?? NaN })),
+        items: suggestion.data.map((s) => ({ variantId: s.variantId, productName: s.productName, variantName: s.variantName, sku: s.sku, qty: s.qty, unitPrice: s.listUnitPrice ?? Number.NaN })),
       }));
     }
   }, [suggestion.data, reset]);
@@ -168,13 +168,13 @@ export function CreateQuoteDialog({ rfq, onClose }: { rfq: Rfq; onClose: () => v
         open={picker}
         onClose={() => setPicker(false)}
         exclude={lines.map((l) => l.variantId)}
-        onPick={(v) => items.append({ variantId: v.id, productName: v.productName, variantName: v.name, sku: v.sku, qty: 1, unitPrice: NaN })}
+        onPick={(v) => items.append({ variantId: v.id, productName: v.productName, variantName: v.name, sku: v.sku, qty: 1, unitPrice: Number.NaN })}
       />
     </Dialog>
   );
 }
 
-export function QuoteLinkDialog({ link, onClose }: { link: string; onClose: () => void }) {
+export function QuoteLinkDialog({ link, onClose }: Readonly<{ link: string; onClose: () => void }>) {
   return (
     <Dialog open onClose={onClose} size="md" title="Đã gửi báo giá" description="Khách nhận email kèm đường dẫn này (nếu có email). Bạn có thể gửi qua Zalo/điện thoại.">
       <div className="flex gap-2">
@@ -182,7 +182,10 @@ export function QuoteLinkDialog({ link, onClose }: { link: string; onClose: () =
         <Button
           variant="secondary"
           onClick={() => {
-            navigator.clipboard.writeText(link).then(() => toast.success('Đã sao chép đường dẫn'));
+            navigator.clipboard
+              .writeText(link)
+              .then(() => toast.success('Đã sao chép đường dẫn'))
+              .catch(() => toast.error('Không sao chép được, hãy chọn và sao chép thủ công'));
           }}
         >
           <Copy className="h-4 w-4" /> Sao chép
@@ -206,7 +209,7 @@ const convertSchema = z.object({
 });
 type ConvertValues = z.infer<typeof convertSchema>;
 
-export function ConvertDialog({ rfq, quotes, onClose, onDone }: { rfq: Rfq; quotes: Quote[]; onClose: () => void; onDone: (o: Order) => void }) {
+export function ConvertDialog({ rfq, quotes, onClose, onDone }: Readonly<{ rfq: Rfq; quotes: Quote[]; onClose: () => void; onDone: (o: Order) => void }>) {
   const { register, handleSubmit, formState, watch } = useForm<ConvertValues>({
     resolver: zodResolver(convertSchema),
     defaultValues: {

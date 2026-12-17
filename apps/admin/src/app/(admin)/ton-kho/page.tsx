@@ -3,7 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Boxes, History, Search, SlidersHorizontal } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Permission } from '@b2b/shared';
@@ -34,8 +34,8 @@ function stockState(r: StockRow) {
   return { label: 'Còn hàng', tone: 'green' as const };
 }
 
-function AdjustDialog({ row, onClose }: { row: StockRow; onClose: () => void }) {
-  const { register, handleSubmit, watch, formState } = useForm<AdjustValues>({ resolver: zodResolver(adjustSchema), defaultValues: { type: 'RECEIPT', qty: NaN, reason: '' } });
+function AdjustDialog({ row, onClose }: Readonly<{ row: StockRow; onClose: () => void }>) {
+  const { register, handleSubmit, watch, formState } = useForm<AdjustValues>({ resolver: zodResolver(adjustSchema), defaultValues: { type: 'RECEIPT', qty: Number.NaN, reason: '' } });
   const save = useMut((v: AdjustValues) => api('/admin/inventory/adjust', { method: 'POST', body: { variantId: row.id, ...v } }), {
     success: 'Đã cập nhật tồn kho',
     invalidate: [['inventory'], ['movements', row.id], ['dashboard']],
@@ -95,46 +95,60 @@ function AdjustDialog({ row, onClose }: { row: StockRow; onClose: () => void }) 
   );
 }
 
-function MovementsDialog({ row, onClose }: { row: StockRow; onClose: () => void }) {
+const signed = (n: number) => (n > 0 ? `+${n}` : n);
+
+function OnHandDelta({ delta }: Readonly<{ delta: number }>) {
+  if (!delta) return '—';
+  return <span className={delta > 0 ? 'text-emerald-600' : 'text-red-600'}>{signed(delta)}</span>;
+}
+
+function MovementRef({ movement: m }: Readonly<{ movement: InventoryMovement }>) {
+  if (m.refType === 'Order' && m.refId) {
+    return (
+      <Link href={`/don-hang/${m.refId}`} className="text-xs text-brand-700 hover:underline">
+        Đơn hàng
+      </Link>
+    );
+  }
+  const label = m.refType === 'Manual' ? 'Thủ công' : (m.refType ?? '—');
+  return <span className="text-xs text-muted">{label}</span>;
+}
+
+function MovementsDialog({ row, onClose }: Readonly<{ row: StockRow; onClose: () => void }>) {
   const { data, isLoading } = useQuery({ queryKey: ['movements', row.id], queryFn: () => api<InventoryMovement[]>(`/admin/inventory/${row.id}/movements`) });
+  let content: ReactNode;
+  if (isLoading) content = <LoadingBlock />;
+  else if (data?.length) {
+    content = (
+      <div className="-mx-5">
+        <DataTable
+          rows={data}
+          rowKey={(m) => m.id}
+          columns={[
+            { key: 't', header: 'Thời gian', render: (m) => <span className="text-xs">{formatDate(m.createdAt, true)}</span> },
+            { key: 'type', header: 'Loại', render: (m) => <Badge tone={MOVE_TONE[m.type]}>{MOVE_LABEL[m.type]}</Badge> },
+            {
+              key: 'oh',
+              header: 'Tồn',
+              className: 'tabular-nums',
+              render: (m) => <OnHandDelta delta={m.onHandDelta} />,
+            },
+            { key: 'rs', header: 'Giữ', className: 'tabular-nums', render: (m) => (m.reservedDelta ? signed(m.reservedDelta) : '—') },
+            {
+              key: 'ref',
+              header: 'Tham chiếu',
+              render: (m) => <MovementRef movement={m} />,
+            },
+            { key: 'reason', header: 'Lý do', render: (m) => <span className="block max-w-60 truncate text-xs" title={m.reason ?? ''}>{m.reason ?? '—'}</span> },
+          ]}
+        />
+      </div>
+    );
+  } else content = <EmptyState title="Chưa có giao dịch kho" />;
+
   return (
     <Dialog open onClose={onClose} size="lg" title="Lịch sử xuất nhập" description={`${row.product.name} · ${row.sku} (${row.name}) – 200 giao dịch gần nhất`}>
-      {isLoading ? (
-        <LoadingBlock />
-      ) : !data?.length ? (
-        <EmptyState title="Chưa có giao dịch kho" />
-      ) : (
-        <div className="-mx-5">
-          <DataTable
-            rows={data}
-            rowKey={(m) => m.id}
-            columns={[
-              { key: 't', header: 'Thời gian', cell: (m) => <span className="text-xs">{formatDate(m.createdAt, true)}</span> },
-              { key: 'type', header: 'Loại', cell: (m) => <Badge tone={MOVE_TONE[m.type]}>{MOVE_LABEL[m.type]}</Badge> },
-              {
-                key: 'oh',
-                header: 'Tồn',
-                className: 'tabular-nums',
-                cell: (m) => (m.onHandDelta ? <span className={m.onHandDelta > 0 ? 'text-emerald-600' : 'text-red-600'}>{m.onHandDelta > 0 ? `+${m.onHandDelta}` : m.onHandDelta}</span> : '—'),
-              },
-              { key: 'rs', header: 'Giữ', className: 'tabular-nums', cell: (m) => (m.reservedDelta ? (m.reservedDelta > 0 ? `+${m.reservedDelta}` : m.reservedDelta) : '—') },
-              {
-                key: 'ref',
-                header: 'Tham chiếu',
-                cell: (m) =>
-                  m.refType === 'Order' && m.refId ? (
-                    <Link href={`/don-hang/${m.refId}`} className="text-xs text-brand-700 hover:underline">
-                      Đơn hàng
-                    </Link>
-                  ) : (
-                    <span className="text-xs text-muted">{m.refType === 'Manual' ? 'Thủ công' : (m.refType ?? '—')}</span>
-                  ),
-              },
-              { key: 'reason', header: 'Lý do', cell: (m) => <span className="block max-w-60 truncate text-xs" title={m.reason ?? ''}>{m.reason ?? '—'}</span> },
-            ]}
-          />
-        </div>
-      )}
+      {content}
     </Dialog>
   );
 }
@@ -187,7 +201,7 @@ export default function InventoryPage() {
             {
               key: 'p',
               header: 'Sản phẩm',
-              cell: (r) => (
+              render: (r) => (
                 <div className="min-w-0">
                   <Link href={`/san-pham/${r.product.id}`} className="block max-w-72 truncate font-medium hover:text-brand-700">
                     {r.product.name}
@@ -198,21 +212,21 @@ export default function InventoryPage() {
                 </div>
               ),
             },
-            { key: 'u', header: 'ĐVT', cell: (r) => r.unit },
-            { key: 'oh', header: 'Tồn thực tế', cell: (r) => formatNumber(r.stockOnHand), className: 'text-right tabular-nums', headerClassName: 'text-right' },
-            { key: 'rs', header: 'Đang giữ', cell: (r) => formatNumber(r.stockReserved), className: 'text-right tabular-nums text-muted', headerClassName: 'text-right' },
+            { key: 'u', header: 'ĐVT', render: (r) => r.unit },
+            { key: 'oh', header: 'Tồn thực tế', render: (r) => formatNumber(r.stockOnHand), className: 'text-right tabular-nums', headerClassName: 'text-right' },
+            { key: 'rs', header: 'Đang giữ', render: (r) => formatNumber(r.stockReserved), className: 'text-right tabular-nums text-muted', headerClassName: 'text-right' },
             {
               key: 'av',
               header: 'Có thể bán',
-              cell: (r) => <span className={cn('font-semibold', r.available <= r.lowStockThreshold && 'text-amber-700', r.available <= 0 && 'text-red-600')}>{formatNumber(r.available)}</span>,
+              render: (r) => <span className={cn('font-semibold', r.available <= r.lowStockThreshold && 'text-amber-700', r.available <= 0 && 'text-red-600')}>{formatNumber(r.available)}</span>,
               className: 'text-right tabular-nums',
               headerClassName: 'text-right',
             },
-            { key: 'th', header: 'Ngưỡng', cell: (r) => formatNumber(r.lowStockThreshold), className: 'text-right tabular-nums text-muted', headerClassName: 'text-right' },
+            { key: 'th', header: 'Ngưỡng', render: (r) => formatNumber(r.lowStockThreshold), className: 'text-right tabular-nums text-muted', headerClassName: 'text-right' },
             {
               key: 's',
               header: 'Tình trạng',
-              cell: (r) => {
+              render: (r) => {
                 const s = stockState(r);
                 return <Badge tone={s.tone}>{s.label}</Badge>;
               },
@@ -221,7 +235,7 @@ export default function InventoryPage() {
               key: 'a',
               header: '',
               className: 'text-right',
-              cell: (r) => (
+              render: (r) => (
                 <div className="flex justify-end gap-1">
                   <Button size="sm" variant="ghost" onClick={() => setMoves(r)}>
                     <History className="h-3.5 w-3.5" /> Lịch sử

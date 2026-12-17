@@ -12,7 +12,7 @@ import { useAuth } from '@/providers/AuthProvider';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Field';
 
-export function LoginForm({ next }: { next: string }) {
+export function LoginForm({ next }: Readonly<{ next: string }>) {
   const t = useTranslations('auth');
   const router = useRouter();
   const { user, reload } = useAuth();

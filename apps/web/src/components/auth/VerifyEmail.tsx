@@ -9,7 +9,7 @@ import { errorMessage } from '@/lib/form';
 import { useAuth } from '@/providers/AuthProvider';
 import { Spinner } from '@/components/ui/Spinner';
 
-export function VerifyEmail({ token }: { token: string }) {
+export function VerifyEmail({ token }: Readonly<{ token: string }>) {
   const t = useTranslations('auth');
   const { reload } = useAuth();
   const [state, setState] = useState<{ status: 'loading' | 'ok' | 'error'; message?: string; claimed?: boolean }>({ status: token ? 'loading' : 'error', message: token ? undefined : t('missingToken') });
@@ -27,11 +27,14 @@ export function VerifyEmail({ token }: { token: string }) {
   }, [token, reload]);
 
   if (state.status === 'loading') return <Spinner label={t('verifying')} />;
+  const ok = state.status === 'ok';
+  let message = state.message;
+  if (ok) message = state.claimed ? t('claimed') : t('verified');
   return (
-    <div className="text-center" role="status">
-      {state.status === 'ok' ? <CheckCircle2 className="mx-auto size-12 text-emerald-500" aria-hidden /> : <XCircle className="mx-auto size-12 text-red-500" aria-hidden />}
-      <p className="mt-3 text-sm text-ink">{state.status === 'ok' ? (state.claimed ? t('claimed') : t('verified')) : state.message}</p>
-      <Link href={state.status === 'ok' && !state.claimed ? '/tai-khoan' : '/dang-nhap'} className="mt-5 inline-block text-sm font-medium text-brand-700 hover:underline">
+    <div className="text-center">
+      {ok ? <CheckCircle2 className="mx-auto size-12 text-emerald-500" aria-hidden /> : <XCircle className="mx-auto size-12 text-red-500" aria-hidden />}
+      <output className="mt-3 block text-sm text-ink">{message}</output>
+      <Link href={ok && !state.claimed ? '/tai-khoan' : '/dang-nhap'} className="mt-5 inline-block text-sm font-medium text-brand-700 hover:underline">
         {t('backToLogin')}
       </Link>
     </div>

@@ -20,7 +20,7 @@ const EXPORTS = [
   { kind: 'products', label: 'Sản phẩm & bảng giá', statuses: null },
 ] as const;
 
-function ExportRow({ kind, label, statuses, range }: { kind: string; label: string; statuses: Record<string, string> | null; range: { from: string; to: string } }) {
+function ExportRow({ kind, label, statuses, range }: Readonly<{ kind: string; label: string; statuses: Record<string, string> | null; range: { from: string; to: string } }>) {
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const run = async (format: 'xlsx' | 'csv') => {
@@ -116,11 +116,11 @@ export default function ReportsPage() {
                 rows={data.topProducts}
                 rowKey={(r) => r.sku}
                 columns={[
-                  { key: 'i', header: '#', cell: (r) => data.topProducts.indexOf(r) + 1, className: 'w-8 text-muted' },
-                  { key: 'p', header: 'Sản phẩm', cell: (r) => <span className="font-medium">{r.productName}</span> },
-                  { key: 's', header: 'SKU', cell: (r) => <span className="text-muted">{r.sku}</span> },
-                  { key: 'q', header: 'Số lượng', cell: (r) => formatNumber(r.qty), className: 'text-right tabular-nums', headerClassName: 'text-right' },
-                  { key: 'r', header: 'Doanh thu', cell: (r) => formatVnd(r.revenue), className: 'text-right tabular-nums font-medium', headerClassName: 'text-right' },
+                  { key: 'i', header: '#', render: (r) => data.topProducts.indexOf(r) + 1, className: 'w-8 text-muted' },
+                  { key: 'p', header: 'Sản phẩm', render: (r) => <span className="font-medium">{r.productName}</span> },
+                  { key: 's', header: 'SKU', render: (r) => <span className="text-muted">{r.sku}</span> },
+                  { key: 'q', header: 'Số lượng', render: (r) => formatNumber(r.qty), className: 'text-right tabular-nums', headerClassName: 'text-right' },
+                  { key: 'r', header: 'Doanh thu', render: (r) => formatVnd(r.revenue), className: 'text-right tabular-nums font-medium', headerClassName: 'text-right' },
                 ]}
               />
             </Card>

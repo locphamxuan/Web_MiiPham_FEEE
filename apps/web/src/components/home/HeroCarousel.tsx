@@ -7,7 +7,9 @@ import type { Banner } from '@/lib/types';
 import { Img } from '@/components/ui/Img';
 import { cn } from '@/lib/format';
 
-export function HeroCarousel({ banners, ctaLabel }: { banners: Banner[]; ctaLabel: string }) {
+const bannerKey = (b: Banner) => `${b.imageUrl}|${b.title}`;
+
+export function HeroCarousel({ banners, ctaLabel }: Readonly<{ banners: Banner[]; ctaLabel: string }>) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const count = banners.length;
@@ -33,9 +35,8 @@ export function HeroCarousel({ banners, ctaLabel }: { banners: Banner[]; ctaLabe
     >
       <div className="relative aspect-[4/3] sm:aspect-[16/7] lg:aspect-[16/6]">
         {banners.map((b, i) => (
-          <div
-            key={i}
-            role="group"
+          <section
+            key={bannerKey(b)}
             aria-roledescription="slide"
             aria-label={`${i + 1} / ${count}`}
             aria-hidden={i !== index}
@@ -58,7 +59,7 @@ export function HeroCarousel({ banners, ctaLabel }: { banners: Banner[]; ctaLabe
                 )}
               </div>
             </div>
-          </div>
+          </section>
         ))}
       </div>
       {count > 1 && (
@@ -70,9 +71,9 @@ export function HeroCarousel({ banners, ctaLabel }: { banners: Banner[]; ctaLabe
             <ChevronRight className="size-5" aria-hidden />
           </button>
           <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2">
-            {banners.map((_, i) => (
+            {banners.map((b, i) => (
               <button
-                key={i}
+                key={bannerKey(b)}
                 type="button"
                 onClick={() => go(i)}
                 aria-label={`Banner ${i + 1}`}

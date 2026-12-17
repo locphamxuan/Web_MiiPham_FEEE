@@ -2,7 +2,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLink, Image as ImageIcon, Pencil, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Permission } from '@b2b/shared';
@@ -29,7 +29,7 @@ const schema = z
   .refine((v) => !v.startsAt || !v.endsAt || v.startsAt < v.endsAt, { path: ['endsAt'], message: 'Kết thúc phải sau bắt đầu' });
 type FormValues = z.infer<typeof schema>;
 
-function BannerDialog({ editing, nextOrder, onClose }: { editing?: Banner; nextOrder: number; onClose: () => void }) {
+function BannerDialog({ editing, nextOrder, onClose }: Readonly<{ editing?: Banner; nextOrder: number; onClose: () => void }>) {
   const { register, handleSubmit, control, formState } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -105,6 +105,13 @@ function BannerDialog({ editing, nextOrder, onClose }: { editing?: Banner; nextO
   );
 }
 
+function BannerStatus({ banner, now }: Readonly<{ banner: Banner; now: Date }>) {
+  if (banner.endsAt && new Date(banner.endsAt) < now) return <Badge tone="gray">Đã hết hạn</Badge>;
+  if (banner.startsAt && new Date(banner.startsAt) > now) return <Badge tone="orange">Hẹn giờ</Badge>;
+  if (banner.isActive) return <Badge tone="green">Đang hiển thị</Badge>;
+  return <Badge>Tắt</Badge>;
+}
+
 export default function BannersPage() {
   const { data, isLoading } = useQuery({ queryKey: ['banners'], queryFn: () => api<Banner[]>('/admin/cms/banners') });
   const [dialog, setDialog] = useState<{ editing?: Banner } | null>(null);
@@ -112,6 +119,61 @@ export default function BannersPage() {
   const toggle = useMut((b: Banner) => api(`/admin/cms/banners/${b.id}`, { method: 'PATCH', body: { isActive: !b.isActive } }), { invalidate: [['banners']], success: (_, b) => (b.isActive ? 'Đã tắt banner' : 'Đã bật banner') });
   const remove = useMut((id: string) => api(`/admin/cms/banners/${id}`, { method: 'DELETE' }), { success: 'Đã xoá banner', invalidate: [['banners']], onSuccess: () => setDel(null) });
   const now = new Date();
+
+
+  let content: ReactNode;
+  if (isLoading) content = <LoadingBlock />;
+  else if (data?.length) {
+    content = (
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {data.map((b) => (
+          <Card key={b.id} className="overflow-hidden">
+            <div className="relative aspect-[16/6] bg-surface">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={b.imageUrl} alt={b.title} className="h-full w-full object-cover" />
+              <span className="absolute top-2 left-2 rounded-md bg-white/90 px-1.5 py-0.5 text-[11px] font-semibold">#{b.sortOrder}</span>
+            </div>
+            <div className="space-y-2 p-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate font-medium">{b.title}</p>
+                  {b.subtitle && <p className="truncate text-xs text-muted">{b.subtitle}</p>}
+                </div>
+                <Switch checked={b.isActive} onChange={() => toggle.mutate(b)} label={b.isActive ? 'Tắt banner' : 'Bật banner'} />
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+                <BannerStatus banner={b} now={now} />
+                {(b.startsAt || b.endsAt) && (
+                  <span>
+                    {formatDate(b.startsAt, true)} → {formatDate(b.endsAt, true)}
+                  </span>
+                )}
+              </div>
+              {b.linkUrl && (
+                <p className="flex items-center gap-1 truncate text-xs text-brand-700">
+                  <ExternalLink className="h-3 w-3 shrink-0" /> {b.linkUrl}
+                </p>
+              )}
+              <div className="flex justify-end gap-1 pt-1">
+                <Button size="sm" variant="ghost" onClick={() => setDialog({ editing: b })}>
+                  <Pencil className="h-3.5 w-3.5" /> Sửa
+                </Button>
+                <Button size="sm" variant="ghost" className="text-red-600" onClick={() => setDel(b)}>
+                  <Trash2 className="h-3.5 w-3.5" /> Xoá
+                </Button>
+              </div>
+            </div>
+          </Card>
+        ))}
+      </div>
+    );
+  } else {
+    content = (
+      <Card>
+        <EmptyState icon={<ImageIcon className="h-5 w-5" />} title="Chưa có banner" />
+      </Card>
+    );
+  }
 
   return (
     <RequirePerm perm={Permission.CmsWrite}>
@@ -124,59 +186,7 @@ export default function BannersPage() {
           </Button>
         }
       />
-      {isLoading ? (
-        <LoadingBlock />
-      ) : !data?.length ? (
-        <Card>
-          <EmptyState icon={<ImageIcon className="h-5 w-5" />} title="Chưa có banner" />
-        </Card>
-      ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {data.map((b) => {
-            const scheduled = b.startsAt && new Date(b.startsAt) > now;
-            const ended = b.endsAt && new Date(b.endsAt) < now;
-            return (
-              <Card key={b.id} className="overflow-hidden">
-                <div className="relative aspect-[16/6] bg-surface">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={b.imageUrl} alt={b.title} className="h-full w-full object-cover" />
-                  <span className="absolute top-2 left-2 rounded-md bg-white/90 px-1.5 py-0.5 text-[11px] font-semibold">#{b.sortOrder}</span>
-                </div>
-                <div className="space-y-2 p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="truncate font-medium">{b.title}</p>
-                      {b.subtitle && <p className="truncate text-xs text-muted">{b.subtitle}</p>}
-                    </div>
-                    <Switch checked={b.isActive} onChange={() => toggle.mutate(b)} label={b.isActive ? 'Tắt banner' : 'Bật banner'} />
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
-                    {ended ? <Badge tone="gray">Đã hết hạn</Badge> : scheduled ? <Badge tone="orange">Hẹn giờ</Badge> : b.isActive ? <Badge tone="green">Đang hiển thị</Badge> : <Badge>Tắt</Badge>}
-                    {(b.startsAt || b.endsAt) && (
-                      <span>
-                        {formatDate(b.startsAt, true)} → {formatDate(b.endsAt, true)}
-                      </span>
-                    )}
-                  </div>
-                  {b.linkUrl && (
-                    <p className="flex items-center gap-1 truncate text-xs text-brand-700">
-                      <ExternalLink className="h-3 w-3 shrink-0" /> {b.linkUrl}
-                    </p>
-                  )}
-                  <div className="flex justify-end gap-1 pt-1">
-                    <Button size="sm" variant="ghost" onClick={() => setDialog({ editing: b })}>
-                      <Pencil className="h-3.5 w-3.5" /> Sửa
-                    </Button>
-                    <Button size="sm" variant="ghost" className="text-red-600" onClick={() => setDel(b)}>
-                      <Trash2 className="h-3.5 w-3.5" /> Xoá
-                    </Button>
-                  </div>
-                </div>
-              </Card>
-            );
-          })}
-        </div>
-      )}
+      {content}
       {dialog && <BannerDialog editing={dialog.editing} nextOrder={(data?.at(-1)?.sortOrder ?? 0) + 1} onClose={() => setDialog(null)} />}
       <ConfirmDialog open={!!del} onClose={() => setDel(null)} onConfirm={() => del && remove.mutate(del.id)} loading={remove.isPending} danger title="Xoá banner?" confirmText="Xoá" />
     </RequirePerm>

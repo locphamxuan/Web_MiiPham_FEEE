@@ -24,7 +24,7 @@ const schema = z.object({
 });
 type FormValues = z.infer<typeof schema>;
 
-function BrandDialog({ editing, onClose }: { editing?: Brand; onClose: () => void }) {
+function BrandDialog({ editing, onClose }: Readonly<{ editing?: Brand; onClose: () => void }>) {
   const { register, handleSubmit, control, formState } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -115,7 +115,7 @@ export default function BrandsPage() {
             {
               key: 'name',
               header: 'Thương hiệu',
-              cell: (b) => (
+              render: (b) => (
                 <div className="flex items-center gap-3">
                   <div className="grid h-9 w-9 place-items-center overflow-hidden rounded-lg border border-line bg-surface text-xs font-semibold text-brand-600">
                     {b.logoUrl ? (
@@ -132,14 +132,14 @@ export default function BrandsPage() {
                 </div>
               ),
             },
-            { key: 'origin', header: 'Xuất xứ', cell: (b) => b.origin ?? '—' },
-            { key: 'count', header: 'Sản phẩm', cell: (b) => b._count?.products ?? 0, className: 'tabular-nums' },
-            { key: 'active', header: 'Trạng thái', cell: (b) => (b.isActive ? <Badge tone="green">Hoạt động</Badge> : <Badge>Ẩn</Badge>) },
+            { key: 'origin', header: 'Xuất xứ', render: (b) => b.origin ?? '—' },
+            { key: 'count', header: 'Sản phẩm', render: (b) => b._count?.products ?? 0, className: 'tabular-nums' },
+            { key: 'active', header: 'Trạng thái', render: (b) => (b.isActive ? <Badge tone="green">Hoạt động</Badge> : <Badge>Ẩn</Badge>) },
             {
               key: 'a',
               header: '',
               className: 'text-right',
-              cell: (b) =>
+              render: (b) =>
                 canWrite && (
                   <div className="flex justify-end">
                     <Button size="icon" variant="ghost" aria-label={`Sửa ${b.name}`} onClick={() => setDialog({ editing: b })}>

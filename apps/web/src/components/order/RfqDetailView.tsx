@@ -9,7 +9,7 @@ import { Card, CardTitle } from '@/components/ui/Card';
 import { QuoteStatusBadge, RfqStatusBadge } from './StatusBadges';
 
 /** RFQ detail with linked quotes (open quotes carry an accept token) and orders created from it. */
-export function RfqDetailView({ rfq, orderHref }: { rfq: Rfq; orderHref?: (code: string) => string | undefined }) {
+export function RfqDetailView({ rfq, orderHref }: Readonly<{ rfq: Rfq; orderHref?: (code: string) => string | undefined }>) {
   const t = useTranslations('rfq');
   const to = useTranslations('order');
   return (

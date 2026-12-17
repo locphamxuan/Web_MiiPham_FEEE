@@ -60,17 +60,17 @@ export default function RfqsPage() {
             {
               key: 'code',
               header: 'Mã',
-              cell: (r) => (
-                <Link href={`/bao-gia/${r.id}`} onClick={(e) => e.stopPropagation()} className="font-medium text-brand-700 hover:underline">
+              render: (r) => (
+                <Link href={`/bao-gia/${r.id}`} className="font-medium text-brand-700 hover:underline">
                   {r.code}
                 </Link>
               ),
             },
-            { key: 'd', header: 'Ngày gửi', cell: (r) => <span className="text-xs">{formatDate(r.createdAt, true)}</span> },
+            { key: 'd', header: 'Ngày gửi', render: (r) => <span className="text-xs">{formatDate(r.createdAt, true)}</span> },
             {
               key: 'c',
               header: 'Khách hàng',
-              cell: (r) => (
+              render: (r) => (
                 <div className="max-w-60">
                   <p className="truncate">{r.companyName || r.fullName}</p>
                   <p className="truncate text-xs text-muted">
@@ -80,9 +80,9 @@ export default function RfqsPage() {
                 </div>
               ),
             },
-            { key: 'n', header: 'Số SP', cell: (r) => r._count?.items ?? '—', className: 'tabular-nums' },
-            { key: 'a', header: 'Phụ trách', cell: (r) => r.assignedTo?.fullName ?? <span className="text-muted">Chưa giao</span> },
-            { key: 's', header: 'Trạng thái', cell: (r) => <StatusBadge kind="rfq" status={r.status} /> },
+            { key: 'n', header: 'Số SP', render: (r) => r._count?.items ?? '—', className: 'tabular-nums' },
+            { key: 'a', header: 'Phụ trách', render: (r) => r.assignedTo?.fullName ?? <span className="text-muted">Chưa giao</span> },
+            { key: 's', header: 'Trạng thái', render: (r) => <StatusBadge kind="rfq" status={r.status} /> },
           ]}
         />
         {data && <Pagination page={data.page} totalPages={data.totalPages} total={data.total} onChange={setPage} />}

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
-export function SectionHeading({ title, subtitle, href, linkLabel }: { title: string; subtitle?: string; href?: string; linkLabel?: string }) {
+export function SectionHeading({ title, subtitle, href, linkLabel }: Readonly<{ title: string; subtitle?: string; href?: string; linkLabel?: string }>) {
   return (
     <div className="mb-6 flex items-end justify-between gap-4">
       <div>

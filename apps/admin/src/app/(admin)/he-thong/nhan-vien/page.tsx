@@ -30,7 +30,7 @@ function useRoles() {
   return useQuery({ queryKey: ['roles'], queryFn: () => api<{ roles: Role[]; allPermissions: string[] }>('/admin/roles') });
 }
 
-function StaffDialog({ editing, onClose }: { editing?: Staff; onClose: () => void }) {
+function StaffDialog({ editing, onClose }: Readonly<{ editing?: Staff; onClose: () => void }>) {
   const roles = useRoles();
   const { me } = useAuth();
   const schema = editing ? staffSchema : staffSchema.extend({ password });
@@ -96,7 +96,7 @@ function StaffDialog({ editing, onClose }: { editing?: Staff; onClose: () => voi
   );
 }
 
-function PasswordDialog({ staff, onClose }: { staff: Staff; onClose: () => void }) {
+function PasswordDialog({ staff, onClose }: Readonly<{ staff: Staff; onClose: () => void }>) {
   const { register, handleSubmit, formState } = useForm<{ password: string }>({ resolver: zodResolver(z.object({ password })), defaultValues: { password: '' } });
   const m = useMut((v: { password: string }) => api(`/admin/staff/${staff.id}/password`, { method: 'POST', body: v }), { success: 'Đã đặt lại mật khẩu', invalidate: [['staff']], onSuccess: onClose });
   const submit = handleSubmit((v) => m.mutate(v));
@@ -126,6 +126,18 @@ function PasswordDialog({ staff, onClose }: { staff: Staff; onClose: () => void 
       </form>
     </Dialog>
   );
+}
+
+function StaffStatus({ staff }: Readonly<{ staff: Staff }>) {
+  if (!staff.isActive) return <Badge tone="red">Đã khoá</Badge>;
+  if (staff.lockedUntil && new Date(staff.lockedUntil) > new Date()) {
+    return (
+      <span title={`Nhập sai mật khẩu nhiều lần, tự mở lúc ${formatDate(staff.lockedUntil, true)}. Đặt lại mật khẩu để mở ngay.`}>
+        <Badge tone="yellow">Tạm khoá đăng nhập</Badge>
+      </span>
+    );
+  }
+  return <Badge tone="green">Hoạt động</Badge>;
 }
 
 export default function StaffPage() {
@@ -161,7 +173,7 @@ export default function StaffPage() {
             {
               key: 'n',
               header: 'Nhân viên',
-              cell: (s) => (
+              render: (s) => (
                 <div>
                   <p className="font-medium">
                     {s.fullName} {s.id === me.id && <Badge tone="pink">Bạn</Badge>}
@@ -173,29 +185,20 @@ export default function StaffPage() {
                 </div>
               ),
             },
-            { key: 'r', header: 'Vai trò', cell: (s) => <Badge tone={s.role.code === 'OWNER' ? 'purple' : 'blue'}>{s.role.name}</Badge> },
+            { key: 'r', header: 'Vai trò', render: (s) => <Badge tone={s.role.code === 'OWNER' ? 'purple' : 'blue'}>{s.role.name}</Badge> },
             {
               key: 's',
               header: 'Trạng thái',
-              cell: (s) =>
-                !s.isActive ? (
-                  <Badge tone="red">Đã khoá</Badge>
-                ) : s.lockedUntil && new Date(s.lockedUntil) > new Date() ? (
-                  <span title={`Nhập sai mật khẩu nhiều lần, tự mở lúc ${formatDate(s.lockedUntil, true)}. Đặt lại mật khẩu để mở ngay.`}>
-                    <Badge tone="yellow">Tạm khoá đăng nhập</Badge>
-                  </span>
-                ) : (
-                  <Badge tone="green">Hoạt động</Badge>
-                ),
+              render: (s) => <StaffStatus staff={s} />,
             },
-            { key: 'l', header: 'Đăng nhập gần nhất', cell: (s) => <span className="text-xs">{formatDate(s.lastLoginAt, true)}</span> },
-            { key: 'c', header: 'Ngày tạo', cell: (s) => <span className="text-xs text-muted">{formatDate(s.createdAt)}</span> },
+            { key: 'l', header: 'Đăng nhập gần nhất', render: (s) => <span className="text-xs">{formatDate(s.lastLoginAt, true)}</span> },
+            { key: 'c', header: 'Ngày tạo', render: (s) => <span className="text-xs text-muted">{formatDate(s.createdAt)}</span> },
             {
               key: 'a',
               header: '',
               className: 'text-right',
               // Only an owner may change owner accounts (enforced by the API as well).
-              cell: (s) => s.role.code === RoleCode.Owner && me.roleCode !== RoleCode.Owner ? null : (
+              render: (s) => s.role.code === RoleCode.Owner && me.roleCode !== RoleCode.Owner ? null : (
                 <div className="flex justify-end">
                   <Button size="icon" variant="ghost" aria-label="Sửa" title="Sửa" onClick={() => setDialog({ editing: s })}>
                     <Pencil className="h-3.5 w-3.5" />

@@ -14,7 +14,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   };
 }
 
-export default async function ProductsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+export default async function ProductsPage({ searchParams }: Readonly<{ searchParams: Promise<SearchParams> }>) {
   const [sp, t, tc] = await Promise.all([searchParams, getTranslations('listing'), getTranslations('common')]);
   return <ProductListing searchParams={sp} basePath="/san-pham" title={t('title')} breadcrumbs={[{ label: tc('home'), href: '/' }, { label: t('title') }]} />;
 }

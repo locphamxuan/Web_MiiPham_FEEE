@@ -1,5 +1,5 @@
 /** Brand glyphs drawn inline (lucide no longer ships brand logos). Decorative: the parent link carries the label. */
-export function ZaloIcon({ className }: { className?: string }) {
+export function ZaloIcon({ className }: Readonly<{ className?: string }>) {
   return (
     <svg viewBox="0 0 48 48" className={className} aria-hidden>
       <rect width="48" height="48" rx="12" fill="#0068ff" />
@@ -9,7 +9,7 @@ export function ZaloIcon({ className }: { className?: string }) {
   );
 }
 
-export function FacebookIcon({ className }: { className?: string }) {
+export function FacebookIcon({ className }: Readonly<{ className?: string }>) {
   return (
     <svg viewBox="0 0 48 48" className={className} aria-hidden>
       <rect width="48" height="48" rx="12" fill="#1877f2" />

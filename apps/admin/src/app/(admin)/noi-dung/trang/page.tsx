@@ -40,15 +40,15 @@ export default function PagesPage() {
           onRowClick={(p) => router.push(`/noi-dung/trang/${p.id}`)}
           empty={<EmptyState icon={<FileText className="h-5 w-5" />} title="Chưa có trang nào" />}
           columns={[
-            { key: 't', header: 'Tiêu đề', cell: (p) => <span className="font-medium">{p.title}</span> },
-            { key: 's', header: 'Đường dẫn', cell: (p) => <span className="text-xs text-muted">/trang/{p.slug}</span> },
-            { key: 'st', header: 'Trạng thái', cell: (p) => <StatusBadge kind="content" status={p.status} /> },
-            { key: 'u', header: 'Cập nhật', cell: (p) => <span className="text-xs text-muted">{formatDate(p.updatedAt, true)}</span> },
+            { key: 't', header: 'Tiêu đề', render: (p) => <span className="font-medium">{p.title}</span> },
+            { key: 's', header: 'Đường dẫn', render: (p) => <span className="text-xs text-muted">/trang/{p.slug}</span> },
+            { key: 'st', header: 'Trạng thái', render: (p) => <StatusBadge kind="content" status={p.status} /> },
+            { key: 'u', header: 'Cập nhật', render: (p) => <span className="text-xs text-muted">{formatDate(p.updatedAt, true)}</span> },
             {
               key: 'a',
               header: 'Xuất bản',
-              cell: (p) => (
-                <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+              render: (p) => (
+                <div className="flex items-center gap-2">
                   <Switch checked={p.status === 'PUBLISHED'} onChange={() => publish.mutate(p)} label="Xuất bản" />
                   <Button size="icon" variant="ghost" aria-label={`Xoá ${p.title}`} onClick={() => setDel(p)}>
                     <Trash2 className="h-3.5 w-3.5 text-red-500" />

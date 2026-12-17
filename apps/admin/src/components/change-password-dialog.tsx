@@ -14,7 +14,7 @@ const schema = staffChangePasswordSchema.and(z.object({ confirm: z.string() })).
 type Values = z.infer<typeof schema>;
 
 /** Staff change their own password; the API signs out their other devices and renews this session. */
-export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
+export function ChangePasswordDialog({ onClose }: Readonly<{ onClose: () => void }>) {
   const { register, handleSubmit, formState } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { currentPassword: '', newPassword: '', confirm: '' } });
   const m = useMut(({ confirm: _confirm, ...body }: Values) => api('/admin/auth/change-password', { method: 'POST', body }), {
     success: 'Đã đổi mật khẩu. Các thiết bị khác đã bị đăng xuất.',

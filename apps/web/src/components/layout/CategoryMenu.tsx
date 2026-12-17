@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import type { CategoryNode } from '@/lib/types';
 
 /** Desktop mega-menu of the category tree (hover or click/keyboard). */
-export function CategoryMenu({ categories }: { categories: CategoryNode[] }) {
+export function CategoryMenu({ categories }: Readonly<{ categories: CategoryNode[] }>) {
   const t = useTranslations('header');
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);

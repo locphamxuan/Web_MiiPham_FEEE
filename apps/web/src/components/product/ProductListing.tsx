@@ -28,7 +28,7 @@ export async function ProductListing({
   fixedCategory,
   fixedBrand,
   subcategories,
-}: {
+}: Readonly<{
   searchParams: SearchParams;
   basePath: string;
   title: string;
@@ -37,7 +37,7 @@ export async function ProductListing({
   fixedCategory?: string;
   fixedBrand?: string;
   subcategories?: CategoryNode[];
-}) {
+}>) {
   const t = await getTranslations('listing');
   const sortRaw = one(searchParams.sort);
   const filters = {

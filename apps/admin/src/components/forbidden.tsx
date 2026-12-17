@@ -4,7 +4,7 @@ import { useAuth } from '@/lib/auth';
 import { Card, EmptyState } from './ui';
 
 /** Page-level permission guard (the API enforces permissions too). */
-export function RequirePerm({ perm, children }: { perm: Permission | Permission[]; children: React.ReactNode }) {
+export function RequirePerm({ perm, children }: Readonly<{ perm: Permission | Permission[]; children: React.ReactNode }>) {
   const { can } = useAuth();
   const perms = Array.isArray(perm) ? perm : [perm];
   if (can(...perms)) return <>{children}</>;

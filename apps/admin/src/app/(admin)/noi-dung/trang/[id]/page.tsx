@@ -26,7 +26,7 @@ const schema = z.object({
 });
 type FormValues = z.infer<typeof schema>;
 
-function Editor({ page }: { page?: CmsPage }) {
+function Editor({ page }: Readonly<{ page?: CmsPage }>) {
   const router = useRouter();
   const qc = useQueryClient();
   const [preview, setPreview] = useState(false);
@@ -121,13 +121,19 @@ function Editor({ page }: { page?: CmsPage }) {
   );
 }
 
+function ExistingEditor({ data, isLoading, error }: Readonly<{ data: CmsPage | undefined; isLoading: boolean; error: unknown }>) {
+  if (isLoading) return <LoadingBlock />;
+  if (error || !data) return <Alert tone="error">{errorMessage(error)}</Alert>;
+  return <Editor key={data.id} page={data} />;
+}
+
 export default function PageEditorPage() {
   const { id } = useParams<{ id: string }>();
   const isNew = id === 'moi';
   const { data, isLoading, error } = useQuery({ queryKey: ['cms-page', id], queryFn: () => api<CmsPage>(`/admin/cms/pages/${id}`), enabled: !isNew });
   return (
     <RequirePerm perm={Permission.CmsWrite}>
-      {isNew ? <Editor /> : isLoading ? <LoadingBlock /> : error || !data ? <Alert tone="error">{errorMessage(error)}</Alert> : <Editor key={data.id} page={data} />}
+      {isNew ? <Editor /> : <ExistingEditor data={data} isLoading={isLoading} error={error} />}
     </RequirePerm>
   );
 }

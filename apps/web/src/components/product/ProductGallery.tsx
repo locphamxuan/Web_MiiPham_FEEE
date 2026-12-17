@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Img } from '@/components/ui/Img';
 import { cn } from '@/lib/format';
 
-export function ProductGallery({ images, name }: { images: { url: string; alt: string }[]; name: string }) {
+export function ProductGallery({ images, name }: Readonly<{ images: { url: string; alt: string }[]; name: string }>) {
   const t = useTranslations('product');
   const [active, setActive] = useState(0);
   const current = images[active];
@@ -24,7 +24,7 @@ export function ProductGallery({ images, name }: { images: { url: string; alt: s
         )}
       </div>
       {images.length > 1 && (
-        <ul className="no-scrollbar flex gap-2 overflow-x-auto pb-1" role="list">
+        <ul className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
           {images.map((img, i) => (
             <li key={img.url + i} className="shrink-0">
               <button

@@ -4,7 +4,7 @@ import { ScrollText, X } from 'lucide-react';
 import { useState } from 'react';
 import { Permission } from '@b2b/shared';
 import { RequirePerm } from '@/components/forbidden';
-import { Badge, Button, Card, DataTable, Dialog, EmptyState, Input, PageHeader, Pagination, Select, Toolbar } from '@/components/ui';
+import { Badge, Button, Card, DataTable, Dialog, EmptyState, Input, PageHeader, Pagination, Select, Toolbar, type Tone } from '@/components/ui';
 import { api } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { useDebounced } from '@/lib/hooks';
@@ -34,8 +34,14 @@ const ENTITY_TYPES: Record<string, string> = {
   Export: 'Xuất dữ liệu',
 };
 
-const actionTone = (a: string) =>
-  a.includes('delete') ? 'red' : a.includes('price') || a.includes('permission') || a.includes('role') ? 'orange' : a.includes('create') ? 'green' : a.includes('status') ? 'blue' : 'gray';
+const ACTION_TONES: ReadonlyArray<readonly [readonly string[], Tone]> = [
+  [['delete'], 'red'],
+  [['price', 'permission', 'role'], 'orange'],
+  [['create'], 'green'],
+  [['status'], 'blue'],
+];
+
+const actionTone = (a: string): Tone => ACTION_TONES.find(([keys]) => keys.some((k) => a.includes(k)))?.[1] ?? 'gray';
 
 const json = (v: unknown) => (v == null ? '—' : JSON.stringify(v, null, 2));
 
@@ -101,14 +107,14 @@ export default function AuditPage() {
           onRowClick={setOpen}
           empty={<EmptyState icon={<ScrollText className="h-5 w-5" />} title="Không có bản ghi" />}
           columns={[
-            { key: 't', header: 'Thời gian', cell: (l) => <span className="text-xs whitespace-nowrap">{formatDate(l.createdAt, true)}</span> },
-            { key: 'a', header: 'Người thực hiện', cell: (l) => <span className="text-xs">{actorName(l.actorId, l.actorType)}</span> },
-            { key: 'ac', header: 'Hành động', cell: (l) => <Badge tone={actionTone(l.action)}>{l.action}</Badge> },
-            { key: 'e', header: 'Đối tượng', cell: (l) => <span className="text-xs">{ENTITY_TYPES[l.entityType] ?? l.entityType}</span> },
+            { key: 't', header: 'Thời gian', render: (l) => <span className="text-xs whitespace-nowrap">{formatDate(l.createdAt, true)}</span> },
+            { key: 'a', header: 'Người thực hiện', render: (l) => <span className="text-xs">{actorName(l.actorId, l.actorType)}</span> },
+            { key: 'ac', header: 'Hành động', render: (l) => <Badge tone={actionTone(l.action)}>{l.action}</Badge> },
+            { key: 'e', header: 'Đối tượng', render: (l) => <span className="text-xs">{ENTITY_TYPES[l.entityType] ?? l.entityType}</span> },
             {
               key: 'id',
               header: 'ID',
-              cell: (l) =>
+              render: (l) =>
                 l.entityId ? (
                   <button
                     type="button"
@@ -127,7 +133,7 @@ export default function AuditPage() {
                   '—'
                 ),
             },
-            { key: 'ip', header: 'IP', cell: (l) => <span className="text-[11px] text-muted">{l.ip ?? '—'}</span> },
+            { key: 'ip', header: 'IP', render: (l) => <span className="text-[11px] text-muted">{l.ip ?? '—'}</span> },
           ]}
         />
         {data && <Pagination page={data.page} totalPages={data.totalPages} total={data.total} onChange={setPage} />}

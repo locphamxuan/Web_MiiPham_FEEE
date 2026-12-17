@@ -1,7 +1,7 @@
 'use client';
 
 // Last-resort boundary when the root layout itself fails (no providers available here).
-export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function GlobalError({ reset }: Readonly<{ reset: () => void }>) {
   return (
     <html lang="vi">
       <body style={{ fontFamily: 'system-ui, sans-serif', display: 'grid', placeItems: 'center', minHeight: '100vh', margin: 0, background: '#fffafc', color: '#2b1d24' }}>

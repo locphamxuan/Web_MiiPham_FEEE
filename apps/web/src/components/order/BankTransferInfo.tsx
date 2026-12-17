@@ -8,7 +8,7 @@ import { vietQrUrl } from '@/lib/site';
 import { formatVnd } from '@/lib/format';
 
 /** Bank account + VietQR image for a transfer. `amount` null = amount to be confirmed by staff. */
-export function BankTransferInfo({ bank, amount, memo, qrUrl }: { bank: BankInfo; amount: number | null; memo: string; qrUrl?: string }) {
+export function BankTransferInfo({ bank, amount, memo, qrUrl }: Readonly<{ bank: BankInfo; amount: number | null; memo: string; qrUrl?: string }>) {
   const t = useTranslations('success');
   const tc = useTranslations('common');
   const copy = async (v: string) => {

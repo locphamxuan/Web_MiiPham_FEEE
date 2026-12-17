@@ -22,12 +22,12 @@ import { ContactFields, emptyContact, emptyShipping, PaymentMethodField, Shippin
 
 type Mode = 'order' | 'rfq';
 
-export function CheckoutForm({ initialMode }: { initialMode: Mode }) {
+export function CheckoutForm({ initialMode }: Readonly<{ initialMode: Mode }>) {
   const t = useTranslations('checkout');
   const tc = useTranslations('common');
   const tcart = useTranslations('cart');
   const router = useRouter();
-  const { lines, ready, clear, setNote } = useCart();
+  const { lines, ready, clear, setNote: setLineNote } = useCart();
   const { user, loading: authLoading } = useAuth();
   const { data: priced, loading: pricing } = usePricedCart(lines, ready);
 
@@ -35,7 +35,7 @@ export function CheckoutForm({ initialMode }: { initialMode: Mode }) {
   const [contact, setContact] = useState<ContactValue>(emptyContact);
   const [shipping, setShipping] = useState<ShippingValue>(emptyShipping);
   const [paymentMethod, setPaymentMethod] = useState<'BANK_TRANSFER' | 'COD'>('BANK_TRANSFER');
-  const [note, setNoteText] = useState('');
+  const [note, setNote] = useState('');
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
@@ -99,6 +99,18 @@ export function CheckoutForm({ initialMode }: { initialMode: Mode }) {
     }
   };
 
+  const loginNext = mode === 'rfq' ? '/thanh-toan?mode=rfq' : '/thanh-toan';
+
+  const linePrice = (p: { lineTotal: number | null } | undefined) => {
+    if (!p) return '…';
+    return p.lineTotal == null ? tc('contactPrice') : formatVnd(p.lineTotal);
+  };
+
+  const submitLabel = () => {
+    if (submitting) return t('submitting');
+    return mode === 'order' ? t('placeOrder') : t('submitRfq');
+  };
+
   const tab = (m: Mode, Icon: typeof ShoppingBag, label: string, desc: string) => (
     <button
       type="button"
@@ -135,7 +147,7 @@ export function CheckoutForm({ initialMode }: { initialMode: Mode }) {
             ) : (
               <>
                 {t('loginPrompt')}{' '}
-                <Link href={`/dang-nhap?next=${encodeURIComponent(`/thanh-toan${mode === 'rfq' ? '?mode=rfq' : ''}`)}`} className="font-medium text-brand-700 hover:underline">
+                <Link href={`/dang-nhap?next=${encodeURIComponent(loginNext)}`} className="font-medium text-brand-700 hover:underline">
                   {t('loginLink')}
                 </Link>
               </>
@@ -167,7 +179,7 @@ export function CheckoutForm({ initialMode }: { initialMode: Mode }) {
           <Textarea
             label={t('note')}
             value={note}
-            onChange={(e) => setNoteText(e.target.value)}
+            onChange={(e) => setNote(e.target.value)}
             placeholder={mode === 'order' ? t('notePlaceholder') : t('rfqNotePlaceholder')}
             maxLength={mode === 'order' ? 1000 : 2000}
             error={errors.note}
@@ -197,13 +209,13 @@ export function CheckoutForm({ initialMode }: { initialMode: Mode }) {
                       </p>
                       {p && p.problems.length > 0 && <p className="mt-1 text-xs text-red-600">{p.problems.map((x) => tcart(`problem_${x}`, { moq: p.moq })).join(' · ')}</p>}
                     </div>
-                    <p className="shrink-0 font-medium">{p ? (p.lineTotal == null ? tc('contactPrice') : formatVnd(p.lineTotal)) : '…'}</p>
+                    <p className="shrink-0 font-medium">{linePrice(p)}</p>
                   </div>
                   {mode === 'rfq' && (
                     <Input
                       label={<span className="text-xs font-normal text-muted">{t('lineNote')}</span>}
                       value={l.note ?? ''}
-                      onChange={(e) => setNote(l.variantId, e.target.value)}
+                      onChange={(e) => setLineNote(l.variantId, e.target.value)}
                       maxLength={500}
                       className="mt-2"
                     />
@@ -226,7 +238,7 @@ export function CheckoutForm({ initialMode }: { initialMode: Mode }) {
           {orderBlocked && <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs text-amber-800">{t('orderBlocked')}</p>}
           {rfqBlocked && <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs text-amber-800">{tcart('cannotQuote')}</p>}
           <Button type="submit" size="lg" className="mt-5 w-full" loading={submitting} disabled={pricing || orderBlocked || rfqBlocked}>
-            {submitting ? t('submitting') : mode === 'order' ? t('placeOrder') : t('submitRfq')}
+            {submitLabel()}
           </Button>
         </Card>
       </aside>

@@ -10,7 +10,7 @@ import { OrderStatusBadge, PaymentStatusBadge } from './StatusBadges';
 import { StatusTimeline } from './StatusTimeline';
 import { BankTransferInfo } from './BankTransferInfo';
 
-export function OrderDetailView({ order }: { order: Order }) {
+export function OrderDetailView({ order }: Readonly<{ order: Order }>) {
   const t = useTranslations('order');
   const ts = useTranslations('success');
   const shippingPending = order.status === 'PENDING_CONFIRMATION';

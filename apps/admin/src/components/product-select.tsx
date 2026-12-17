@@ -7,7 +7,7 @@ import { useDebounced } from '@/lib/hooks';
 import type { Paginated, ProductListItem } from '@/lib/types';
 
 /** Search box + select of products (optionally only published ones). */
-export function ProductSelect({ value, onChange, publishedOnly }: { value: string; onChange: (id: string) => void; publishedOnly?: boolean }) {
+export function ProductSelect({ value, onChange, publishedOnly }: Readonly<{ value: string; onChange: (id: string) => void; publishedOnly?: boolean }>) {
   const [q, setQ] = useState('');
   const dq = useDebounced(q);
   const { data } = useQuery({

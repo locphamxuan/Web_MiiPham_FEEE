@@ -26,7 +26,12 @@ export function buildTree(list: Category[]): TreeNode[] {
     if (parent) parent.children.push(n);
     else roots.push(n);
   }
-  const setDepth = (ns: TreeNode[], d: number) => ns.forEach((n) => ((n.depth = d), setDepth(n.children, d + 1)));
+  const setDepth = (ns: TreeNode[], d: number) => {
+    for (const n of ns) {
+      n.depth = d;
+      setDepth(n.children, d + 1);
+    }
+  };
   setDepth(roots, 0);
   return roots;
 }
@@ -34,12 +39,20 @@ export function buildTree(list: Category[]): TreeNode[] {
 /** Depth-first flattened tree, for <select> options with indentation. */
 export function flattenTree(list: Category[]): TreeNode[] {
   const out: TreeNode[] = [];
-  const walk = (ns: TreeNode[]) => ns.forEach((n) => (out.push(n), walk(n.children)));
+  const walk = (ns: TreeNode[]) => {
+    for (const n of ns) {
+      out.push(n);
+      walk(n.children);
+    }
+  };
   walk(buildTree(list));
   return out;
 }
 
-export const indentLabel = (n: { name: string; depth: number }) => `${'\u00A0\u00A0\u00A0'.repeat(n.depth)}${n.depth ? '└ ' : ''}${n.name}`;
+export const indentLabel = (n: { name: string; depth: number }) => {
+  const marker = n.depth ? '└ ' : '';
+  return `${'\u00A0\u00A0\u00A0'.repeat(n.depth)}${marker}${n.name}`;
+};
 
 /** Empty strings → null for nullable API fields. */
 export const nullify = (v: string | null | undefined) => (v == null || v.trim() === '' ? null : v.trim());
