@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* Classes used by the shared UI package. */
+@source '../../../../packages/ui/src';
 
 /* Design tokens – Công ty XQ: deep rose-wine on warm neutrals (flat, no gradients). Change here to rebrand. */
 @theme {

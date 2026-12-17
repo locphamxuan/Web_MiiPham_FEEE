@@ -1,4 +1,4 @@
-import { XqMark } from '@/components/brand/XqMark';
+import { XqMark } from '@b2b/ui';
 
 export function AuthCard({ title, description, children, footer }: { title: string; description?: string; children: React.ReactNode; footer?: React.ReactNode }) {
   return (

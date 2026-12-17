@@ -1,12 +1,11 @@
-import { cn } from '@/lib/format';
-
 /**
  * Công ty XQ monogram: an "X" of two strokes beside a "Q" ring with a tail, on a rounded square.
- * Pure SVG (no font dependency); colours follow `currentColor` for the tile and white for the letters.
+ * Pure SVG (no font dependency). The tile follows `currentColor`; the letters are white.
+ * Decorative by default: next to the brand name it must stay silent for screen readers.
  */
-export function XqMark({ className, title }: { className?: string; title?: string }) {
+export function XqMark({ className }: Readonly<{ className?: string }>) {
   return (
-    <svg viewBox="0 0 40 40" className={cn('shrink-0', className)} role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
+    <svg viewBox="0 0 40 40" className={className ? `shrink-0 ${className}` : 'shrink-0'} aria-hidden focusable="false">
       <rect width="40" height="40" rx="10" fill="currentColor" />
       <g fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round">
         <path d="M8.5 12.5 18 27.5M18 12.5 8.5 27.5" />
