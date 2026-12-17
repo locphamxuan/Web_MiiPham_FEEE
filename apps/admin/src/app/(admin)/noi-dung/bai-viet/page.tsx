@@ -44,7 +44,7 @@ export default function PostsPage() {
             {
               key: 't',
               header: 'Bài viết',
-              cell: (p) => (
+              render: (p) => (
                 <div className="flex items-center gap-3">
                   <div className="h-10 w-16 shrink-0 overflow-hidden rounded-md border border-line bg-surface">
                     {p.coverUrl && (
@@ -59,14 +59,14 @@ export default function PostsPage() {
                 </div>
               ),
             },
-            { key: 's', header: 'Trạng thái', cell: (p) => <StatusBadge kind="content" status={p.status} /> },
-            { key: 'pub', header: 'Xuất bản lúc', cell: (p) => <span className="text-xs text-muted">{formatDate(p.publishedAt, true)}</span> },
-            { key: 'u', header: 'Cập nhật', cell: (p) => <span className="text-xs text-muted">{formatDate(p.updatedAt, true)}</span> },
+            { key: 's', header: 'Trạng thái', render: (p) => <StatusBadge kind="content" status={p.status} /> },
+            { key: 'pub', header: 'Xuất bản lúc', render: (p) => <span className="text-xs text-muted">{formatDate(p.publishedAt, true)}</span> },
+            { key: 'u', header: 'Cập nhật', render: (p) => <span className="text-xs text-muted">{formatDate(p.updatedAt, true)}</span> },
             {
               key: 'a',
               header: 'Hiển thị',
-              cell: (p) => (
-                <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+              render: (p) => (
+                <div className="flex items-center gap-2">
                   <Switch checked={p.status === 'PUBLISHED'} onChange={() => publish.mutate(p)} label="Xuất bản" />
                   <Button size="icon" variant="ghost" aria-label={`Xoá ${p.title}`} onClick={() => setDel(p)}>
                     <Trash2 className="h-3.5 w-3.5 text-red-500" />

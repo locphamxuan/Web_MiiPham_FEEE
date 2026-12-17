@@ -37,7 +37,7 @@ const toForm = (p?: CmsPost): FormValues => ({
   status: p?.status ?? 'DRAFT',
 });
 
-function Editor({ post }: { post?: CmsPost }) {
+function Editor({ post }: Readonly<{ post?: CmsPost }>) {
   const router = useRouter();
   const qc = useQueryClient();
   const [preview, setPreview] = useState(false);
@@ -125,13 +125,19 @@ function Editor({ post }: { post?: CmsPost }) {
   );
 }
 
+function ExistingEditor({ data, isLoading, error }: Readonly<{ data: CmsPost | undefined; isLoading: boolean; error: unknown }>) {
+  if (isLoading) return <LoadingBlock />;
+  if (error || !data) return <Alert tone="error">{errorMessage(error)}</Alert>;
+  return <Editor key={data.id} post={data} />;
+}
+
 export default function PostEditorPage() {
   const { id } = useParams<{ id: string }>();
   const isNew = id === 'moi';
   const { data, isLoading, error } = useQuery({ queryKey: ['cms-post', id], queryFn: () => api<CmsPost>(`/admin/cms/posts/${id}`), enabled: !isNew });
   return (
     <RequirePerm perm={Permission.CmsWrite}>
-      {isNew ? <Editor /> : isLoading ? <LoadingBlock /> : error || !data ? <Alert tone="error">{errorMessage(error)}</Alert> : <Editor key={data.id} post={data} />}
+      {isNew ? <Editor /> : <ExistingEditor data={data} isLoading={isLoading} error={error} />}
     </RequirePerm>
   );
 }

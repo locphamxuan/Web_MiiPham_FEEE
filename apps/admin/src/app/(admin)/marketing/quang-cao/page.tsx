@@ -89,7 +89,7 @@ export default function AdCampaignsPage() {
             {
               key: 'n',
               header: 'Chiến dịch',
-              cell: (c) => (
+              render: (c) => (
                 <div className="flex max-w-sm items-center gap-3">
                   {c.imageUrl && (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -105,30 +105,30 @@ export default function AdCampaignsPage() {
                 </div>
               ),
             },
-            { key: 'a', header: 'Tài khoản', cell: (c) => <span className="text-xs">{c.adAccount.name}</span> },
+            { key: 'a', header: 'Tài khoản', render: (c) => <span className="text-xs">{c.adAccount.name}</span> },
             {
               key: 's',
               header: 'Trạng thái',
-              cell: (c) => (
+              render: (c) => (
                 <span className="inline-flex items-center gap-1">
                   <StatusBadge kind="ad" status={c.status} />
                   {c.error && <AlertTriangle className="h-3.5 w-3.5 text-amber-500" aria-label={c.error} />}
                 </span>
               ),
             },
-            { key: 'b', header: 'Ngân sách/ngày', className: 'text-right whitespace-nowrap', headerClassName: 'text-right', cell: (c) => formatVnd(c.dailyBudget) },
+            { key: 'b', header: 'Ngân sách/ngày', className: 'text-right whitespace-nowrap', headerClassName: 'text-right', render: (c) => formatVnd(c.dailyBudget) },
             {
               key: 'd',
               header: 'Lịch chạy',
-              cell: (c) => (
+              render: (c) => (
                 <span className="text-xs whitespace-nowrap">
                   {formatDate(c.startAt)} → {formatDate(c.endAt)}
                 </span>
               ),
             },
-            { key: 'sp', header: 'Chi tiêu', className: 'text-right whitespace-nowrap', headerClassName: 'text-right', cell: (c) => (c.metrics?.spend != null ? formatVnd(c.metrics.spend) : '—') },
-            { key: 'cl', header: 'Click', className: 'text-right', headerClassName: 'text-right', cell: (c) => formatNumber(c.metrics?.clicks) },
-            { key: 'ctr', header: 'CTR', className: 'text-right', headerClassName: 'text-right', cell: (c) => formatCtr(c.metrics) },
+            { key: 'sp', header: 'Chi tiêu', className: 'text-right whitespace-nowrap', headerClassName: 'text-right', render: (c) => (c.metrics?.spend != null ? formatVnd(c.metrics.spend) : '—') },
+            { key: 'cl', header: 'Click', className: 'text-right', headerClassName: 'text-right', render: (c) => formatNumber(c.metrics?.clicks) },
+            { key: 'ctr', header: 'CTR', className: 'text-right', headerClassName: 'text-right', render: (c) => formatCtr(c.metrics) },
           ]}
         />
         {data && <Pagination page={data.page} totalPages={data.totalPages} total={data.total} onChange={setPage} />}

@@ -97,14 +97,14 @@ const variantToForm = (v: Variant): VariantForm => ({
 
 const TRANSITION_LABEL: Record<ProductStatus, string> = { PUBLISHED: 'Công khai', DRAFT: 'Chuyển về nháp', ARCHIVED: 'Lưu trữ' };
 
-export function ProductEditor({ id }: { id?: string }) {
+export function ProductEditor({ id }: Readonly<{ id?: string }>) {
   const { data, isLoading, error } = useQuery({ queryKey: ['product', id], queryFn: () => api<Product>(`/admin/products/${id}`), enabled: !!id });
   if (id && isLoading) return <LoadingBlock />;
   if (id && error) return <Alert tone="error">{errorMessage(error)}</Alert>;
   return <ProductFormView key={data?.id ?? 'new'} product={data} />;
 }
 
-function Checklist({ items }: { items: { ok: boolean; label: string }[] }) {
+function Checklist({ items }: Readonly<{ items: { ok: boolean; label: string }[] }>) {
   return (
     <ul className="space-y-1.5 text-sm">
       {items.map((c) => (
@@ -117,7 +117,7 @@ function Checklist({ items }: { items: { ok: boolean; label: string }[] }) {
   );
 }
 
-function ProductFormView({ product }: { product?: Product }) {
+function ProductFormView({ product }: Readonly<{ product?: Product }>) {
   const router = useRouter();
   const qc = useQueryClient();
   const { can } = useAuth();
@@ -346,16 +346,16 @@ function ProductFormView({ product }: { product?: Product }) {
                 rowKey={(r) => r.id}
                 empty={<p className="px-5 py-6 text-sm text-muted">Chưa có biến thể – cần ít nhất một biến thể.</p>}
                 columns={[
-                  { key: 'sku', header: 'SKU', cell: (r) => <span className="font-medium uppercase">{r.sku}</span> },
-                  { key: 'n', header: 'Quy cách', cell: (r) => r.name },
-                  { key: 'p', header: 'Giá sỉ', cell: (r) => (r.basePrice == null ? <Badge>Liên hệ</Badge> : formatVnd(r.basePrice)) },
-                  { key: 'm', header: 'MOQ', cell: (r) => `${r.moq} ${r.unit}` },
-                  { key: 't', header: 'Bậc giá', cell: (r) => r.priceTiers.length || '—' },
+                  { key: 'sku', header: 'SKU', render: (r) => <span className="font-medium uppercase">{r.sku}</span> },
+                  { key: 'n', header: 'Quy cách', render: (r) => r.name },
+                  { key: 'p', header: 'Giá sỉ', render: (r) => (r.basePrice == null ? <Badge>Liên hệ</Badge> : formatVnd(r.basePrice)) },
+                  { key: 'm', header: 'MOQ', render: (r) => `${r.moq} ${r.unit}` },
+                  { key: 't', header: 'Bậc giá', render: (r) => r.priceTiers.length || '—' },
                   {
                     key: 'a',
                     header: '',
                     className: 'text-right',
-                    cell: (r) => (
+                    render: (r) => (
                       <div className="flex justify-end">
                         <Button size="icon" variant="ghost" aria-label="Sửa biến thể" onClick={() => setVariantEdit({ index: r._i, initial: form.getValues(`variants.${r._i}`) })}>
                           <Pencil className="h-3.5 w-3.5" />
@@ -504,7 +504,7 @@ function ProductFormView({ product }: { product?: Product }) {
   );
 }
 
-function VariantsPanel({ product }: { product: Product }) {
+function VariantsPanel({ product }: Readonly<{ product: Product }>) {
   const { can } = useAuth();
   const canPrice = can(Permission.CatalogWrite, Permission.PricingWrite);
   const showCost = can(Permission.CostView);
@@ -542,14 +542,14 @@ function VariantsPanel({ product }: { product: Product }) {
         rows={product.variants}
         rowKey={(v) => v.id}
         columns={[
-          { key: 'sku', header: 'SKU', cell: (v) => <span className="font-medium">{v.sku}</span> },
-          { key: 'name', header: 'Quy cách', cell: (v) => v.name },
-          { key: 'price', header: 'Giá sỉ', cell: (v) => (v.basePrice == null ? <Badge>Liên hệ</Badge> : <span className="tabular-nums">{formatVnd(v.basePrice)}</span>) },
-          { key: 'moq', header: 'MOQ', cell: (v) => `${v.moq} ${v.unit}` },
+          { key: 'sku', header: 'SKU', render: (v) => <span className="font-medium">{v.sku}</span> },
+          { key: 'name', header: 'Quy cách', render: (v) => v.name },
+          { key: 'price', header: 'Giá sỉ', render: (v) => (v.basePrice == null ? <Badge>Liên hệ</Badge> : <span className="tabular-nums">{formatVnd(v.basePrice)}</span>) },
+          { key: 'moq', header: 'MOQ', render: (v) => `${v.moq} ${v.unit}` },
           {
             key: 'tiers',
             header: 'Bậc giá',
-            cell: (v) =>
+            render: (v) =>
               v.priceTiers.length ? (
                 <div className="flex flex-wrap gap-1">
                   {v.priceTiers.map((t) => (
@@ -567,7 +567,7 @@ function VariantsPanel({ product }: { product: Product }) {
                 {
                   key: 'cost',
                   header: 'Giá nhập (nội bộ)',
-                  cell: (v: Variant) => {
+                  render: (v: Variant) => {
                     const c = preferredCost(v);
                     return c ? (
                       <span className="text-xs">
@@ -584,18 +584,18 @@ function VariantsPanel({ product }: { product: Product }) {
           {
             key: 'stock',
             header: 'Tồn / giữ',
-            cell: (v) => (
+            render: (v) => (
               <span className="tabular-nums">
                 {formatNumber(v.stockOnHand)} / {formatNumber(v.stockReserved)}
               </span>
             ),
           },
-          { key: 'active', header: 'Trạng thái', cell: (v) => (v.isActive ? <Badge tone="green">Đang bán</Badge> : <Badge>Ngừng</Badge>) },
+          { key: 'active', header: 'Trạng thái', render: (v) => (v.isActive ? <Badge tone="green">Đang bán</Badge> : <Badge>Ngừng</Badge>) },
           {
             key: 'actions',
             header: '',
             className: 'text-right',
-            cell: (v) =>
+            render: (v) =>
               canPrice && (
                 <div className="flex justify-end">
                   <Button size="icon" variant="ghost" aria-label={`Sửa ${v.sku}`} onClick={() => setEdit({ variant: v })}>

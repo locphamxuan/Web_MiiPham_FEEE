@@ -86,20 +86,20 @@ export default function OrdersPage() {
             {
               key: 'code',
               header: 'Mã đơn',
-              cell: (o) => (
+              render: (o) => (
                 <div>
-                  <Link href={`/don-hang/${o.id}`} onClick={(e) => e.stopPropagation()} className="font-medium text-brand-700 hover:underline">
+                  <Link href={`/don-hang/${o.id}`} className="font-medium text-brand-700 hover:underline">
                     {o.code}
                   </Link>
                   <span className="block text-[11px] text-muted">{SOURCE_LABEL[o.source]}</span>
                 </div>
               ),
             },
-            { key: 'date', header: 'Ngày đặt', cell: (o) => <span className="text-xs">{formatDate(o.createdAt, true)}</span> },
+            { key: 'date', header: 'Ngày đặt', render: (o) => <span className="text-xs">{formatDate(o.createdAt, true)}</span> },
             {
               key: 'cus',
               header: 'Khách hàng',
-              cell: (o) => (
+              render: (o) => (
                 <div className="max-w-56">
                   <p className="truncate">{o.companyName || o.fullName}</p>
                   <p className="truncate text-xs text-muted">
@@ -109,10 +109,10 @@ export default function OrdersPage() {
                 </div>
               ),
             },
-            { key: 'lines', header: 'Dòng', cell: (o) => o._count?.items ?? '—', className: 'tabular-nums text-muted' },
-            { key: 'total', header: 'Tổng tiền', cell: (o) => <span className="font-medium">{formatVnd(o.total)}</span>, className: 'text-right tabular-nums', headerClassName: 'text-right' },
-            { key: 'status', header: 'Trạng thái', cell: (o) => <StatusBadge kind="order" status={o.status} /> },
-            { key: 'pay', header: 'Thanh toán', cell: (o) => <StatusBadge kind="payment" status={o.paymentStatus} /> },
+            { key: 'lines', header: 'Dòng', render: (o) => o._count?.items ?? '—', className: 'tabular-nums text-muted' },
+            { key: 'total', header: 'Tổng tiền', render: (o) => <span className="font-medium">{formatVnd(o.total)}</span>, className: 'text-right tabular-nums', headerClassName: 'text-right' },
+            { key: 'status', header: 'Trạng thái', render: (o) => <StatusBadge kind="order" status={o.status} /> },
+            { key: 'pay', header: 'Thanh toán', render: (o) => <StatusBadge kind="payment" status={o.paymentStatus} /> },
           ]}
         />
         {data && <Pagination page={data.page} totalPages={data.totalPages} total={data.total} onChange={setPage} />}

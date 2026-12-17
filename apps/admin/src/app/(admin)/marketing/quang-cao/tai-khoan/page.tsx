@@ -39,7 +39,7 @@ type EditValues = z.infer<typeof editSchema>;
 type PauseResult = { paused: number; failed: { id: string; error: string }[] };
 const running = (a: AdAccount) => a._count?.campaigns ?? 0;
 
-function ConnectDialog({ onClose }: { onClose: () => void }) {
+function ConnectDialog({ onClose }: Readonly<{ onClose: () => void }>) {
   const { register, handleSubmit, formState } = useForm<ConnectValues>({
     resolver: zodResolver(connectSchema),
     defaultValues: { name: '', externalId: '', pageId: '', accessToken: '', dailyBudgetCap: 500_000 },
@@ -86,7 +86,7 @@ function ConnectDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-function EditDialog({ account, onClose }: { account: AdAccount; onClose: () => void }) {
+function EditDialog({ account, onClose }: Readonly<{ account: AdAccount; onClose: () => void }>) {
   const { register, handleSubmit, control, formState } = useForm<EditValues>({
     resolver: zodResolver(editSchema),
     defaultValues: { name: account.name, dailyBudgetCap: account.dailyBudgetCap, isActive: account.isActive, accessToken: '' },
@@ -142,6 +142,9 @@ export default function AdAccountsPage() {
   const [stop, setStop] = useState<AdAccount | 'all' | null>(null);
   const withRunning = (data ?? []).filter((a) => running(a) > 0);
   const totalRunning = withRunning.reduce((s, a) => s + running(a), 0);
+  let stopMessage: string | undefined;
+  if (stop === 'all') stopMessage = `Tạm dừng ngay ${totalRunning} chiến dịch đang chạy trên ${withRunning.length} tài khoản. Chạy lại từng chiến dịch cần quyền duyệt quảng cáo.`;
+  else if (stop) stopMessage = `Tạm dừng ngay ${running(stop)} chiến dịch đang chạy trên “${stop.name}”. Chạy lại từng chiến dịch cần quyền duyệt quảng cáo.`;
 
   const pauseAll = useMut(
     async (targets: AdAccount[]) => {
@@ -197,7 +200,7 @@ export default function AdAccountsPage() {
             {
               key: 'n',
               header: 'Tài khoản',
-              cell: (a) => (
+              render: (a) => (
                 <div>
                   <p className="font-medium">{a.name}</p>
                   <p className="text-xs text-muted">
@@ -207,28 +210,28 @@ export default function AdAccountsPage() {
                 </div>
               ),
             },
-            { key: 'x', header: 'Ad account ID', cell: (a) => <span className="font-mono text-xs">act_{a.externalId}</span> },
-            { key: 'p', header: 'Fanpage ID', cell: (a) => <span className="font-mono text-xs">{a.pageId}</span> },
-            { key: 'c', header: 'Trần/ngày', className: 'text-right whitespace-nowrap', headerClassName: 'text-right', cell: (a) => formatVnd(a.dailyBudgetCap) },
+            { key: 'x', header: 'Ad account ID', render: (a) => <span className="font-mono text-xs">act_{a.externalId}</span> },
+            { key: 'p', header: 'Fanpage ID', render: (a) => <span className="font-mono text-xs">{a.pageId}</span> },
+            { key: 'c', header: 'Trần/ngày', className: 'text-right whitespace-nowrap', headerClassName: 'text-right', render: (a) => formatVnd(a.dailyBudgetCap) },
             {
               key: 'u',
               header: 'Đang dùng / còn trống',
               className: 'text-right whitespace-nowrap',
               headerClassName: 'text-right',
-              cell: (a) => (
+              render: (a) => (
                 <span>
                   {formatVnd(a.runningDailyBudget ?? 0)} <span className="text-muted">/</span>{' '}
                   <span className={(a.remainingDailyBudget ?? a.dailyBudgetCap) === 0 ? 'font-medium text-red-600' : 'text-green-700'}>{formatVnd(a.remainingDailyBudget ?? a.dailyBudgetCap)}</span>
                 </span>
               ),
             },
-            { key: 'r', header: 'Đang chạy', className: 'text-center', headerClassName: 'text-center', cell: (a) => (running(a) ? <Badge tone="green">{running(a)}</Badge> : <span className="text-muted">0</span>) },
-            { key: 's', header: 'Trạng thái', cell: (a) => (a.isActive ? <Badge tone="green">Hoạt động</Badge> : <Badge>Đã tắt</Badge>) },
+            { key: 'r', header: 'Đang chạy', className: 'text-center', headerClassName: 'text-center', render: (a) => (running(a) ? <Badge tone="green">{running(a)}</Badge> : <span className="text-muted">0</span>) },
+            { key: 's', header: 'Trạng thái', render: (a) => (a.isActive ? <Badge tone="green">Hoạt động</Badge> : <Badge>Đã tắt</Badge>) },
             {
               key: 'act',
               header: '',
               className: 'text-right',
-              cell: (a) => (
+              render: (a) => (
                 <div className="flex justify-end gap-1">
                   {can(Permission.AdsApprove) && (
                     <Button size="sm" variant="ghost" onClick={() => setEdit(a)}>
@@ -253,13 +256,7 @@ export default function AdAccountsPage() {
         onClose={() => setStop(null)}
         danger
         title={stop === 'all' ? 'Dừng khẩn cấp TẤT CẢ quảng cáo?' : 'Dừng khẩn cấp quảng cáo của tài khoản này?'}
-        message={
-          stop === 'all'
-            ? `Tạm dừng ngay ${totalRunning} chiến dịch đang chạy trên ${withRunning.length} tài khoản. Chạy lại từng chiến dịch cần quyền duyệt quảng cáo.`
-            : stop
-              ? `Tạm dừng ngay ${running(stop)} chiến dịch đang chạy trên “${stop.name}”. Chạy lại từng chiến dịch cần quyền duyệt quảng cáo.`
-              : undefined
-        }
+        message={stopMessage}
         confirmText="Dừng ngay"
         loading={pauseAll.isPending}
         onConfirm={() => stop && pauseAll.mutate(stop === 'all' ? withRunning : [stop])}

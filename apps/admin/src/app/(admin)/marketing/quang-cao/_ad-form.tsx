@@ -109,7 +109,7 @@ export function capError(budget: number, cap: number | undefined) {
   return cap != null && Number.isFinite(budget) && budget > cap ? `Vượt trần tài khoản (${formatVnd(cap)}/ngày)` : undefined;
 }
 
-export function AdFormFields({ form, accounts, cap }: { form: UseFormReturn<AdFormValues>; accounts?: AdAccount[]; cap?: number }) {
+export function AdFormFields({ form, accounts, cap }: Readonly<{ form: UseFormReturn<AdFormValues>; accounts?: AdAccount[]; cap?: number }>) {
   const { register, control, formState } = form;
   const e = formState.errors;
   const [budget, startAt, endAt] = useWatch({ control, name: ['dailyBudget', 'startAt', 'endAt'] });
@@ -241,7 +241,7 @@ export function AdPreview({
   description,
   callToAction,
   link,
-}: {
+}: Readonly<{
   pageName: string;
   primaryText: string;
   imageUrl: string | null;
@@ -249,7 +249,7 @@ export function AdPreview({
   description: string | null;
   callToAction: AdCallToAction;
   link: string;
-}) {
+}>) {
   return (
     <div className="overflow-hidden rounded-lg border border-line bg-white text-[13px] shadow-sm">
       <div className="flex items-center gap-2 px-3 py-2.5">

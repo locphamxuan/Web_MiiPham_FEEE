@@ -95,7 +95,7 @@ export default function ProductsPage() {
             {
               key: 'name',
               header: 'Sản phẩm',
-              cell: (r) => (
+              render: (r) => (
                 <div className="flex items-center gap-3">
                   <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-line bg-surface">
                     {r.images[0] && (
@@ -104,7 +104,7 @@ export default function ProductsPage() {
                     )}
                   </div>
                   <div className="min-w-0">
-                    <Link href={`/san-pham/${r.id}`} onClick={(e) => e.stopPropagation()} className="block max-w-72 truncate font-medium hover:text-brand-700">
+                    <Link href={`/san-pham/${r.id}`} className="block max-w-72 truncate font-medium hover:text-brand-700">
                       {r.name}
                     </Link>
                     <span className="block max-w-72 truncate text-xs text-muted">{r.variants.map((v) => v.sku).join(', ')}</span>
@@ -112,22 +112,22 @@ export default function ProductsPage() {
                 </div>
               ),
             },
-            { key: 'cat', header: 'Danh mục', cell: (r) => r.category?.name ?? '—' },
-            { key: 'brand', header: 'Thương hiệu', cell: (r) => r.brand?.name ?? '—' },
-            { key: 'price', header: 'Giá từ', cell: (r) => (r.priceFrom == null ? <span className="text-muted">Liên hệ</span> : formatVnd(r.priceFrom)), className: 'tabular-nums' },
+            { key: 'cat', header: 'Danh mục', render: (r) => r.category?.name ?? '—' },
+            { key: 'brand', header: 'Thương hiệu', render: (r) => r.brand?.name ?? '—' },
+            { key: 'price', header: 'Giá từ', render: (r) => (r.priceFrom == null ? <span className="text-muted">Liên hệ</span> : formatVnd(r.priceFrom)), className: 'tabular-nums' },
             {
               key: 'stock',
               header: 'Có sẵn',
-              cell: (r) => formatNumber(r.variants.reduce((s, v) => s + Math.max(0, v.stockOnHand - v.stockReserved), 0)),
+              render: (r) => formatNumber(r.variants.reduce((s, v) => s + Math.max(0, v.stockOnHand - v.stockReserved), 0)),
               className: 'tabular-nums',
             },
-            { key: 'status', header: 'Trạng thái', cell: (r) => <StatusBadge kind="product" status={r.status} /> },
-            { key: 'updated', header: 'Cập nhật', cell: (r) => <span className="text-xs text-muted">{formatDate(r.updatedAt)}</span> },
+            { key: 'status', header: 'Trạng thái', render: (r) => <StatusBadge kind="product" status={r.status} /> },
+            { key: 'updated', header: 'Cập nhật', render: (r) => <span className="text-xs text-muted">{formatDate(r.updatedAt)}</span> },
             {
               key: 'a',
               header: '',
               className: 'text-right',
-              cell: (r) =>
+              render: (r) =>
                 can(Permission.CatalogWrite) && (
                   <Button
                     size="icon"

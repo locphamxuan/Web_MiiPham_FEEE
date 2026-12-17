@@ -56,14 +56,14 @@ export function VariantDialog({
   onSubmit,
   title,
   saving,
-}: {
+}: Readonly<{
   open: boolean;
   onClose: () => void;
   initial: VariantForm;
   onSubmit: (v: VariantForm) => void | Promise<void>;
   title: string;
   saving?: boolean;
-}) {
+}>) {
   const { register, handleSubmit, control, reset, watch, formState } = useForm<VariantForm>({ resolver: zodResolver(variantFormSchema), defaultValues: initial });
   const tiers = useFieldArray({ control, name: 'priceTiers' });
   useEffect(() => {
@@ -135,7 +135,7 @@ export function VariantDialog({
               <p className="text-sm font-medium">Bậc giá theo số lượng</p>
               <p className="text-xs text-muted">Số lượng ≥ MOQ, giá giảm dần và thấp hơn giá cơ bản</p>
             </div>
-            <Button size="sm" variant="secondary" disabled={basePrice == null} onClick={() => tiers.append({ minQty: Math.max(moq || 1, (validTiers.at(-1)?.minQty ?? 0) + 1), unitPrice: NaN })}>
+            <Button size="sm" variant="secondary" disabled={basePrice == null} onClick={() => tiers.append({ minQty: Math.max(moq || 1, (validTiers.at(-1)?.minQty ?? 0) + 1), unitPrice: Number.NaN })}>
               <Plus className="h-3.5 w-3.5" /> Thêm bậc
             </Button>
           </div>

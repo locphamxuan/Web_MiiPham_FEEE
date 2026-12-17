@@ -142,13 +142,13 @@ function GroupRows({
   roles,
   draft,
   toggle,
-}: {
+}: Readonly<{
   label: string;
   perms: readonly string[];
   roles: Role[];
   draft: Record<string, { name: string; permissions: Set<string> }>;
   toggle: (roleId: string, perm: string) => void;
-}) {
+}>) {
   return (
     <>
       <tr className="bg-brand-50/50">

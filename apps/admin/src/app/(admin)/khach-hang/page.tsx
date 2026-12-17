@@ -13,6 +13,12 @@ import { useDebounced } from '@/lib/hooks';
 import type { Customer, Paginated } from '@/lib/types';
 import { CustomerDialog } from './_customer-dialog';
 
+function AccountStatus({ customer }: Readonly<{ customer: Customer }>) {
+  if (!customer.isActive) return <Badge tone="red">Đã khoá</Badge>;
+  if (customer.hasAccount) return <Badge tone="blue">Có</Badge>;
+  return <span className="text-xs text-muted">—</span>;
+}
+
 export default function CustomersPage() {
   const router = useRouter();
   const { can } = useAuth();
@@ -69,26 +75,26 @@ export default function CustomersPage() {
             {
               key: 'name',
               header: 'Khách hàng',
-              cell: (c) => (
+              render: (c) => (
                 <div className="max-w-64">
                   <p className="truncate font-medium">{c.companyName || c.fullName}</p>
                   <p className="truncate text-xs text-muted">{c.companyName ? c.fullName : c.email ?? ''}</p>
                 </div>
               ),
             },
-            { key: 'phone', header: 'Liên hệ', cell: (c) => <span className="text-xs">{[c.phone, c.companyName ? c.email : null].filter(Boolean).join(' · ')}</span> },
-            { key: 'prov', header: 'Tỉnh/TP', cell: (c) => c.province ?? '—' },
-            { key: 'type', header: 'Loại', cell: (c) => (c.type === 'CUSTOMER' ? <Badge tone="green">Khách hàng</Badge> : <Badge tone="yellow">Lead</Badge>) },
+            { key: 'phone', header: 'Liên hệ', render: (c) => <span className="text-xs">{[c.phone, c.companyName ? c.email : null].filter(Boolean).join(' · ')}</span> },
+            { key: 'prov', header: 'Tỉnh/TP', render: (c) => c.province ?? '—' },
+            { key: 'type', header: 'Loại', render: (c) => (c.type === 'CUSTOMER' ? <Badge tone="green">Khách hàng</Badge> : <Badge tone="yellow">Lead</Badge>) },
             {
               key: 'acc',
               header: 'Tài khoản',
-              cell: (c) => (!c.isActive ? <Badge tone="red">Đã khoá</Badge> : c.hasAccount ? <Badge tone="blue">Có</Badge> : <span className="text-xs text-muted">—</span>),
+              render: (c) => <AccountStatus customer={c} />,
             },
-            { key: 'cnt', header: 'Đơn / RFQ', cell: (c) => `${c._count?.orders ?? 0} / ${c._count?.rfqs ?? 0}`, className: 'tabular-nums' },
+            { key: 'cnt', header: 'Đơn / RFQ', render: (c) => `${c._count?.orders ?? 0} / ${c._count?.rfqs ?? 0}`, className: 'tabular-nums' },
             {
               key: 'tags',
               header: 'Nhãn',
-              cell: (c) => (
+              render: (c) => (
                 <div className="flex max-w-48 flex-wrap gap-1">
                   {c.tags.slice(0, 3).map((t) => (
                     <Badge key={t} tone="pink">
@@ -98,7 +104,7 @@ export default function CustomersPage() {
                 </div>
               ),
             },
-            { key: 'created', header: 'Ngày tạo', cell: (c) => <span className="text-xs text-muted">{formatDate(c.createdAt)}</span> },
+            { key: 'created', header: 'Ngày tạo', render: (c) => <span className="text-xs text-muted">{formatDate(c.createdAt)}</span> },
           ]}
         />
         {data && <Pagination page={data.page} totalPages={data.totalPages} total={data.total} onChange={setPage} />}

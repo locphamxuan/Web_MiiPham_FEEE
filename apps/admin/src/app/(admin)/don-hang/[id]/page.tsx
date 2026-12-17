@@ -23,14 +23,18 @@ import type { Order, Payment } from '@/lib/types';
 
 type FulfilStatus = Exclude<OrderStatus, 'PENDING_CONFIRMATION' | 'CONFIRMED'>;
 const ACTION_LABEL: Record<FulfilStatus, string> = { PREPARING: 'Bắt đầu chuẩn bị', SHIPPED: 'Giao cho vận chuyển', COMPLETED: 'Hoàn thành', CANCELLED: 'Huỷ đơn' };
+const ACTION_HINT: Partial<Record<FulfilStatus, string>> = {
+  CANCELLED: 'Hàng đang giữ sẽ được trả lại kho. Khách sẽ nhận email thông báo.',
+  SHIPPED: 'Tồn kho sẽ được trừ khi giao cho đơn vị vận chuyển.',
+};
 
 const money = (msg: string) => z.number({ error: msg }).int('Số nguyên').nonnegative('Không âm');
 
 const confirmSchema = z.object({ shippingFee: money('Nhập phí vận chuyển'), discount: money('Nhập giảm giá'), note: z.string().trim().max(500) });
 type ConfirmValues = z.infer<typeof confirmSchema>;
 
-function ConfirmOrderDialog({ order, onClose }: { order: Order; onClose: () => void }) {
-  const { register, handleSubmit, watch, formState } = useForm<ConfirmValues>({ resolver: zodResolver(confirmSchema), defaultValues: { shippingFee: order.shippingFee || NaN, discount: order.discount, note: '' } });
+function ConfirmOrderDialog({ order, onClose }: Readonly<{ order: Order; onClose: () => void }>) {
+  const { register, handleSubmit, watch, formState } = useForm<ConfirmValues>({ resolver: zodResolver(confirmSchema), defaultValues: { shippingFee: order.shippingFee || Number.NaN, discount: order.discount, note: '' } });
   const m = useMut((v: ConfirmValues) => api(`/admin/orders/${order.id}/confirm`, { method: 'POST', body: { ...v, note: v.note || undefined } }), {
     success: 'Đã xác nhận đơn hàng',
     invalidate: [['order', order.id], ['orders'], ['dashboard']],
@@ -83,7 +87,7 @@ function ConfirmOrderDialog({ order, onClose }: { order: Order; onClose: () => v
   );
 }
 
-function StatusDialog({ order, to, onClose }: { order: Order; to: FulfilStatus; onClose: () => void }) {
+function StatusDialog({ order, to, onClose }: Readonly<{ order: Order; to: FulfilStatus; onClose: () => void }>) {
   const [note, setNote] = useState('');
   const [carrier, setCarrier] = useState(order.carrier ?? '');
   const [tracking, setTracking] = useState(order.trackingCode ?? '');
@@ -108,13 +112,7 @@ function StatusDialog({ order, to, onClose }: { order: Order; to: FulfilStatus; 
       onClose={onClose}
       size="sm"
       title={`${ACTION_LABEL[to]} – ${order.code}`}
-      description={
-        to === 'CANCELLED'
-          ? 'Hàng đang giữ sẽ được trả lại kho. Khách sẽ nhận email thông báo.'
-          : to === 'SHIPPED'
-            ? 'Tồn kho sẽ được trừ khi giao cho đơn vị vận chuyển.'
-            : undefined
-      }
+      description={ACTION_HINT[to]}
       footer={
         <>
           <Button variant="outline" onClick={onClose}>
@@ -159,11 +157,11 @@ const paymentSchema = z.object({
 });
 type PaymentValues = z.infer<typeof paymentSchema>;
 
-function PaymentDialog({ order, onClose }: { order: Order; onClose: () => void }) {
+function PaymentDialog({ order, onClose }: Readonly<{ order: Order; onClose: () => void }>) {
   const remaining = Math.max(0, order.total - order.paidAmount);
   const { register, handleSubmit, formState } = useForm<PaymentValues>({
     resolver: zodResolver(paymentSchema),
-    defaultValues: { amount: remaining || NaN, method: order.paymentMethod, reference: '', note: '', paidAt: toDateTimeInput(new Date()) },
+    defaultValues: { amount: remaining || Number.NaN, method: order.paymentMethod, reference: '', note: '', paidAt: toDateTimeInput(new Date()) },
   });
   const m = useMut(
     (v: PaymentValues) =>
@@ -220,7 +218,7 @@ function PaymentDialog({ order, onClose }: { order: Order; onClose: () => void }
   );
 }
 
-function InfoDialog({ order, onClose }: { order: Order; onClose: () => void }) {
+function InfoDialog({ order, onClose }: Readonly<{ order: Order; onClose: () => void }>) {
   const [form, setForm] = useState({ carrier: order.carrier ?? '', trackingCode: order.trackingCode ?? '', internalNote: order.internalNote ?? '' });
   const m = useMut(
     () => api(`/admin/orders/${order.id}`, { method: 'PATCH', body: { carrier: nullify(form.carrier), trackingCode: nullify(form.trackingCode), internalNote: nullify(form.internalNote) } }),
@@ -281,6 +279,8 @@ export default function OrderDetailPage() {
   const transitions = ORDER_TRANSITIONS[o.status].filter((s): s is FulfilStatus => s !== 'CONFIRMED');
   const remaining = o.total - o.paidAmount;
   const address = [o.address, o.ward, o.district, o.province].filter(Boolean).join(', ');
+  const rfqNote = o.rfq ? ` · từ yêu cầu ${o.rfq.code}` : '';
+  const quoteNote = o.quote ? ` / báo giá ${o.quote.code}` : '';
 
   return (
     <RequirePerm perm={Permission.OrderRead}>
@@ -298,7 +298,7 @@ export default function OrderDetailPage() {
             <StatusBadge kind="payment" status={o.paymentStatus} />
           </>
         }
-        description={`Đặt lúc ${formatDate(o.createdAt, true)}${o.rfq ? ` · từ yêu cầu ${o.rfq.code}` : ''}${o.quote ? ` / báo giá ${o.quote.code}` : ''}`}
+        description={`Đặt lúc ${formatDate(o.createdAt, true)}${rfqNote}${quoteNote}`}
         actions={
           <>
             <Button variant="outline" onClick={() => window.print()}>
@@ -339,7 +339,7 @@ export default function OrderDetailPage() {
                 {
                   key: 'p',
                   header: 'Sản phẩm',
-                  cell: (i) => (
+                  render: (i) => (
                     <div>
                       <p className="font-medium">{i.productName}</p>
                       <p className="text-xs text-muted">
@@ -348,9 +348,9 @@ export default function OrderDetailPage() {
                     </div>
                   ),
                 },
-                { key: 'q', header: 'SL', cell: (i) => formatNumber(i.qty), className: 'text-right tabular-nums', headerClassName: 'text-right' },
-                { key: 'u', header: 'Đơn giá', cell: (i) => formatVnd(i.unitPrice), className: 'text-right tabular-nums', headerClassName: 'text-right' },
-                { key: 't', header: 'Thành tiền', cell: (i) => <span className="font-medium">{formatVnd(i.lineTotal)}</span>, className: 'text-right tabular-nums', headerClassName: 'text-right' },
+                { key: 'q', header: 'SL', render: (i) => formatNumber(i.qty), className: 'text-right tabular-nums', headerClassName: 'text-right' },
+                { key: 'u', header: 'Đơn giá', render: (i) => formatVnd(i.unitPrice), className: 'text-right tabular-nums', headerClassName: 'text-right' },
+                { key: 't', header: 'Thành tiền', render: (i) => <span className="font-medium">{formatVnd(i.lineTotal)}</span>, className: 'text-right tabular-nums', headerClassName: 'text-right' },
               ]}
             />
             <div className="ml-auto max-w-xs space-y-1.5 border-t border-line px-5 py-4 text-sm">
@@ -399,15 +399,15 @@ export default function OrderDetailPage() {
               rowKey={(p) => p.id}
               empty={<p className="px-5 py-6 text-sm text-muted">Chưa có khoản thanh toán nào.</p>}
               columns={[
-                { key: 'd', header: 'Thời điểm', cell: (p) => <span className="text-xs">{formatDate(p.paidAt, true)}</span> },
-                { key: 'm', header: 'Hình thức', cell: (p) => PAYMENT_METHOD_LABEL[p.method] },
-                { key: 'r', header: 'Tham chiếu', cell: (p) => <span className="text-xs">{[p.reference, p.note].filter(Boolean).join(' · ') || '—'}</span> },
-                { key: 'a', header: 'Số tiền', cell: (p) => <span className="font-medium">{formatVnd(p.amount)}</span>, className: 'text-right tabular-nums', headerClassName: 'text-right' },
+                { key: 'd', header: 'Thời điểm', render: (p) => <span className="text-xs">{formatDate(p.paidAt, true)}</span> },
+                { key: 'm', header: 'Hình thức', render: (p) => PAYMENT_METHOD_LABEL[p.method] },
+                { key: 'r', header: 'Tham chiếu', render: (p) => <span className="text-xs">{[p.reference, p.note].filter(Boolean).join(' · ') || '—'}</span> },
+                { key: 'a', header: 'Số tiền', render: (p) => <span className="font-medium">{formatVnd(p.amount)}</span>, className: 'text-right tabular-nums', headerClassName: 'text-right' },
                 {
                   key: 'x',
                   header: '',
                   className: 'text-right',
-                  cell: (p) =>
+                  render: (p) =>
                     can(Permission.PaymentWrite) && (
                       <Button size="icon" variant="ghost" aria-label="Xoá khoản thanh toán" onClick={() => setDelPay(p)}>
                         <Trash2 className="h-3.5 w-3.5 text-red-500" />
