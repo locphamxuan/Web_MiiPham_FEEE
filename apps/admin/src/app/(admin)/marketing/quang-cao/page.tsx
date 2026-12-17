@@ -1,6 +1,6 @@
 'use client';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { AlertTriangle, KeyRound, MonitorPlay, Plus, Sparkles } from 'lucide-react';
+import { AlertTriangle, KeyRound, MonitorPlay, Plus, PenLine } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { AD_CAMPAIGN_STATUS_LABEL, AD_OBJECTIVE_LABEL, AdCampaignStatus, Permission } from '@b2b/shared';
@@ -45,7 +45,7 @@ export default function AdCampaignsPage() {
             </Button>
             {can(Permission.CatalogRead) && (
               <Button onClick={() => setDialog('ai')}>
-                <Sparkles className="h-4 w-4" /> Tạo đề xuất bằng AI
+                <PenLine className="h-4 w-4" /> Tạo đề xuất bằng AI
               </Button>
             )}
           </>

@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { Camera, Globe, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { Camera, Mail, MapPin, Phone } from 'lucide-react';
+import { CONTACT, formatPhone } from '@/lib/contact';
+import { FacebookIcon, ZaloIcon } from '@/components/brand/SocialIcons';
 import { serverApi } from '@/lib/server-api';
 import type { StoreSettings } from '@/lib/types';
 import { POLICY_PAGES } from '@/lib/site';
@@ -15,9 +17,9 @@ export async function Footer() {
   const company = settings?.company;
   const social = settings?.social;
   const socials = [
-    { href: social?.facebook, label: 'Facebook', Icon: Globe },
-    { href: social?.instagram, label: 'Instagram', Icon: Camera },
-    { href: social?.zalo, label: 'Zalo', Icon: MessageCircle },
+    { href: social?.zalo || CONTACT.zaloUrl, label: `Zalo ${formatPhone(CONTACT.zaloPhone)}`, icon: <ZaloIcon className="size-9" /> },
+    { href: social?.facebook || CONTACT.facebookUrl, label: 'Facebook', icon: <FacebookIcon className="size-9" /> },
+    { href: social?.instagram, label: 'Instagram', icon: <Camera className="size-4" aria-hidden /> },
   ].filter((s) => s.href);
   const name = company?.name || tc('brand');
   const link = 'text-sm text-brand-100/80 hover:text-white';
@@ -32,9 +34,16 @@ export async function Footer() {
             <div className="mt-5">
               <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-brand-200">{t('follow')}</p>
               <div className="flex gap-2">
-                {socials.map(({ href, label, Icon }) => (
-                  <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="grid size-9 place-items-center rounded-full bg-white/10 hover:bg-white/20">
-                    <Icon className="size-4" aria-hidden />
+                {socials.map(({ href, label, icon }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="grid size-9 place-items-center overflow-hidden rounded-xl bg-white/10 transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  >
+                    {icon}
                   </a>
                 ))}
               </div>
@@ -62,6 +71,12 @@ export async function Footer() {
                 </a>
               </li>
             )}
+            <li className="flex gap-2">
+              <ZaloIcon className="mt-0.5 size-4 shrink-0 rounded" />
+              <a href={CONTACT.zaloUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+                Zalo: <span className="tabular-nums">{formatPhone(CONTACT.zaloPhone)}</span>
+              </a>
+            </li>
             {company?.email && (
               <li className="flex gap-2">
                 <Mail className="mt-0.5 size-4 shrink-0" aria-hidden />

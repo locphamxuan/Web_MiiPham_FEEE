@@ -1,6 +1,6 @@
 'use client';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { AlertTriangle, CalendarDays, ChevronLeft, ChevronRight, List, Megaphone, Plus, Sparkles } from 'lucide-react';
+import { AlertTriangle, CalendarDays, ChevronLeft, ChevronRight, List, Megaphone, Plus, PenLine } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Permission, SOCIAL_POST_STATUS_LABEL, SocialPostStatus } from '@b2b/shared';
 import { RequirePerm } from '@/components/forbidden';
@@ -128,7 +128,7 @@ export default function SocialPostsPage() {
                 <Plus className="h-4 w-4" /> Bài thủ công
               </Button>
               <Button onClick={() => setDialog('ai')}>
-                <Sparkles className="h-4 w-4" /> Tạo bằng AI
+                <PenLine className="h-4 w-4" /> Tạo bằng AI
               </Button>
             </>
           )

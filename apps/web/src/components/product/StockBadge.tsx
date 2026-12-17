@@ -9,7 +9,6 @@ export function StockBadge({ status, className }: { status: StockStatus; classNa
   const t = useTranslations('stock');
   return (
     <Badge tone={TONE[status]} className={className}>
-      <span className="size-1.5 rounded-full bg-current" aria-hidden />
       {t(status)}
     </Badge>
   );

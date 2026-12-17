@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { BadgePercent, FileText, Layers, ShieldCheck } from 'lucide-react';
 import { serverApi } from '@/lib/server-api';
 import type { Banner, CategoryNode, Paginated, PostSummary, ProductCard } from '@/lib/types';
 import { HeroCarousel } from '@/components/home/HeroCarousel';
@@ -26,10 +25,10 @@ export default async function HomePage() {
   const featuredCats = (categories ?? []).filter((c) => c.isFeatured);
   const cats = featuredCats.length ? featuredCats : (categories ?? []).slice(0, 6);
   const values = [
-    { Icon: Layers, title: t('valueMoqTitle'), desc: t('valueMoqDesc') },
-    { Icon: BadgePercent, title: t('valueTierTitle'), desc: t('valueTierDesc') },
-    { Icon: FileText, title: t('valueQuoteTitle'), desc: t('valueQuoteDesc') },
-    { Icon: ShieldCheck, title: t('valueGenuineTitle'), desc: t('valueGenuineDesc') },
+    { title: t('valueMoqTitle'), desc: t('valueMoqDesc') },
+    { title: t('valueTierTitle'), desc: t('valueTierDesc') },
+    { title: t('valueQuoteTitle'), desc: t('valueQuoteDesc') },
+    { title: t('valueGenuineTitle'), desc: t('valueGenuineDesc') },
   ];
 
   return (
@@ -40,24 +39,24 @@ export default async function HomePage() {
       {banners && banners.length > 0 ? (
         <HeroCarousel banners={banners} ctaLabel={t('shopNow')} />
       ) : (
-        <section className="rounded-[1.75rem] bg-gradient-to-br from-brand-100 via-brand-50 to-white px-6 py-16 text-center sm:py-24">
-          <p className="text-3xl font-bold text-brand-800 sm:text-5xl">{tc('tagline')}</p>
+        <section className="rounded-2xl border border-line bg-brand-50 px-6 py-16 text-center sm:py-24">
+          <p className="text-balance text-3xl font-bold text-brand-800 sm:text-5xl">{tc('tagline')}</p>
           <LinkButton href="/san-pham" size="lg" className="mt-8">
             {t('shopNow')}
           </LinkButton>
         </section>
       )}
 
-      <section aria-labelledby="values" className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+      <section aria-labelledby="values" className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-4">
         <h2 id="values" className="sr-only">
           {t('whyUs')}
         </h2>
-        {values.map(({ Icon, title, desc }) => (
-          <div key={title} className="rounded-card border border-line bg-white p-4 sm:p-6">
-            <span className="grid size-11 place-items-center rounded-2xl bg-brand-50 text-brand-600">
-              <Icon className="size-5" aria-hidden />
+        {values.map(({ title, desc }, i) => (
+          <div key={title} className="bg-white p-4 sm:p-6">
+            <span className="text-sm font-semibold tabular-nums text-brand-600" aria-hidden>
+              {String(i + 1).padStart(2, '0')}
             </span>
-            <h3 className="mt-4 font-semibold text-ink">{title}</h3>
+            <h3 className="mt-2 font-semibold text-ink">{title}</h3>
             <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">{desc}</p>
           </div>
         ))}
@@ -99,10 +98,9 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-brand-700 to-brand-900 px-6 py-12 text-white sm:px-12">
-        <div className="absolute -right-16 -top-16 size-64 rounded-full bg-brand-500/30 blur-2xl" aria-hidden />
-        <div className="relative max-w-2xl">
-          <h2 className="text-2xl font-bold sm:text-3xl">{t('ctaTitle')}</h2>
+      <section className="rounded-2xl bg-brand-800 px-6 py-12 text-white sm:px-12">
+        <div className="max-w-2xl">
+          <h2 className="text-balance text-2xl font-bold sm:text-3xl">{t('ctaTitle')}</h2>
           <p className="mt-3 text-brand-100">{t('ctaDesc')}</p>
           <LinkButton href="/san-pham" variant="secondary" size="lg" className="mt-6 bg-white text-brand-800 hover:bg-brand-50">
             {t('ctaButton')}

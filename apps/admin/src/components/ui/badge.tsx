@@ -4,19 +4,25 @@ import {
 import { cn } from '@/lib/format';
 
 export type Tone = 'gray' | 'pink' | 'green' | 'yellow' | 'red' | 'blue' | 'purple' | 'orange';
-const tones: Record<Tone, string> = {
-  gray: 'bg-gray-100 text-gray-700 ring-gray-200',
-  pink: 'bg-brand-50 text-brand-700 ring-brand-200',
-  green: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-  yellow: 'bg-amber-50 text-amber-800 ring-amber-200',
-  red: 'bg-red-50 text-red-700 ring-red-200',
-  blue: 'bg-sky-50 text-sky-700 ring-sky-200',
-  purple: 'bg-violet-50 text-violet-700 ring-violet-200',
-  orange: 'bg-orange-50 text-orange-700 ring-orange-200',
+/** Same chip style as the storefront: tinted background, hairline border, coloured dot. */
+const tones: Record<Tone, { chip: string; dot: string }> = {
+  gray: { chip: 'border-stone-200 bg-stone-50 text-stone-700', dot: 'bg-stone-400' },
+  pink: { chip: 'border-brand-200 bg-brand-50 text-brand-800', dot: 'bg-brand-600' },
+  green: { chip: 'border-emerald-200 bg-emerald-50 text-emerald-800', dot: 'bg-emerald-500' },
+  yellow: { chip: 'border-amber-200 bg-amber-50 text-amber-900', dot: 'bg-amber-500' },
+  red: { chip: 'border-red-200 bg-red-50 text-red-800', dot: 'bg-red-500' },
+  blue: { chip: 'border-sky-200 bg-sky-50 text-sky-800', dot: 'bg-sky-500' },
+  purple: { chip: 'border-violet-200 bg-violet-50 text-violet-800', dot: 'bg-violet-500' },
+  orange: { chip: 'border-orange-200 bg-orange-50 text-orange-800', dot: 'bg-orange-500' },
 };
 
-export function Badge({ tone = 'gray', className, children }: { tone?: Tone; className?: string; children: React.ReactNode }) {
-  return <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium whitespace-nowrap ring-1 ring-inset', tones[tone], className)}>{children}</span>;
+export function Badge({ tone = 'gray', dot = true, className, children }: { tone?: Tone; dot?: boolean; className?: string; children: React.ReactNode }) {
+  return (
+    <span className={cn('inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap', tones[tone].chip, className)}>
+      {dot && <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', tones[tone].dot)} aria-hidden />}
+      {children}
+    </span>
+  );
 }
 
 type Kind = 'order' | 'payment' | 'rfq' | 'quote' | 'product' | 'social' | 'content' | 'ad';
