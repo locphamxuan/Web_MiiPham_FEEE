@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ChangePasswordDialog } from '@/components/change-password-dialog';
-import { XqMark } from '@/components/xq-mark';
+import { XqMark } from '@b2b/ui';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/format';
 import { NAV, ROLE_LABEL } from '@/lib/nav';
@@ -13,7 +13,7 @@ function isActive(pathname: string, href: string) {
   return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function Sidebar({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
+function Sidebar({ collapsed, onNavigate }: Readonly<{ collapsed: boolean; onNavigate?: () => void }>) {
   const pathname = usePathname();
   const { can } = useAuth();
   return (
@@ -54,7 +54,7 @@ function Sidebar({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
   );
 }
 
-function Brand({ collapsed }: { collapsed: boolean }) {
+function Brand({ collapsed }: Readonly<{ collapsed: boolean }>) {
   return (
     <Link href="/" className={cn('flex h-14 items-center gap-2 border-b border-line px-4', collapsed && 'justify-center px-0')}>
       <XqMark className="h-8 w-8 text-brand-700" />
@@ -104,7 +104,10 @@ function UserMenu() {
           <button
             role="menuitem"
             type="button"
-            onClick={() => (setOpen(false), setChangingPassword(true))}
+            onClick={() => {
+              setOpen(false);
+              setChangingPassword(true);
+            }}
             className="mt-1 flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm hover:bg-brand-50"
           >
             <KeyRound className="h-4 w-4" /> Đổi mật khẩu
@@ -119,7 +122,7 @@ function UserMenu() {
   );
 }
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
@@ -149,7 +152,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-40 lg:hidden print:hidden">
-          <div className="absolute inset-0 bg-ink/40" onClick={() => setMobileOpen(false)} />
+          <button type="button" tabIndex={-1} aria-label="Đóng menu" className="absolute inset-0 cursor-default bg-ink/40" onClick={() => setMobileOpen(false)} />
           <aside className="absolute inset-y-0 left-0 flex w-64 flex-col bg-white shadow-xl">
             <div className="flex items-center justify-between pr-2">
               <Brand collapsed={false} />

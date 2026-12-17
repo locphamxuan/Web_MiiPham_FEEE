@@ -10,7 +10,7 @@ import { safeHtml } from '@/lib/html';
 import type { ProductCopyResult } from '@/lib/types';
 
 /** AI product copy: result is a draft until a person with marketing.approve applies it (BR-11). */
-export function AiCopyDialog({ productId, open, onClose, onApply }: { productId: string; open: boolean; onClose: () => void; onApply: (d: ProductCopyResult['data']) => void }) {
+export function AiCopyDialog({ productId, open, onClose, onApply }: Readonly<{ productId: string; open: boolean; onClose: () => void; onApply: (d: ProductCopyResult['data']) => void }>) {
   const { can } = useAuth();
   const [instructions, setInstructions] = useState('');
   const [result, setResult] = useState<ProductCopyResult | null>(null);

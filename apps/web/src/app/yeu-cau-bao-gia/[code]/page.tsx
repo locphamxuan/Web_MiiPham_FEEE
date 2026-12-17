@@ -10,7 +10,7 @@ import { LinkButton } from '@/components/ui/Button';
 export const metadata: Metadata = { title: 'Yêu cầu báo giá', robots: { index: false } };
 
 /** Secret-link RFQ page (link sent by email: /yeu-cau-bao-gia/<code>?t=<accessToken>). */
-export default async function RfqPage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+export default async function RfqPage({ params, searchParams }: Readonly<{ params: Promise<{ code: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }>) {
   const [{ code }, sp, t, tc] = await Promise.all([params, searchParams, getTranslations('rfq'), getTranslations('errors')]);
   const token = typeof sp.t === 'string' ? sp.t : '';
   const rfq = token ? await serverApi<Rfq>(`/store/rfqs/${encodeURIComponent(code)}`, { query: { t: token }, revalidate: 0 }) : null;

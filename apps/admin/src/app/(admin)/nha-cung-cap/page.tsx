@@ -62,18 +62,18 @@ export default function SuppliersPage() {
           onRowClick={canDetail ? (s) => router.push(`/nha-cung-cap/${s.id}`) : undefined}
           empty={<EmptyState icon={<Truck className="h-5 w-5" />} title="Chưa có nhà cung cấp" />}
           columns={[
-            { key: 'code', header: 'Mã', cell: (s) => <span className="font-medium">{s.code}</span> },
-            { key: 'name', header: 'Tên', cell: (s) => s.name },
-            { key: 'contact', header: 'Liên hệ', cell: (s) => <span className="text-xs">{[s.contactName, s.phone, s.email].filter(Boolean).join(' · ') || '—'}</span> },
-            { key: 'items', header: 'Mặt hàng', cell: (s) => s._count?.supplyItems ?? 0, className: 'tabular-nums' },
-            { key: 'active', header: 'Trạng thái', cell: (s) => (s.isActive ? <Badge tone="green">Đang hợp tác</Badge> : <Badge>Ngừng</Badge>) },
+            { key: 'code', header: 'Mã', render: (s) => <span className="font-medium">{s.code}</span> },
+            { key: 'name', header: 'Tên', render: (s) => s.name },
+            { key: 'contact', header: 'Liên hệ', render: (s) => <span className="text-xs">{[s.contactName, s.phone, s.email].filter(Boolean).join(' · ') || '—'}</span> },
+            { key: 'items', header: 'Mặt hàng', render: (s) => s._count?.supplyItems ?? 0, className: 'tabular-nums' },
+            { key: 'active', header: 'Trạng thái', render: (s) => (s.isActive ? <Badge tone="green">Đang hợp tác</Badge> : <Badge>Ngừng</Badge>) },
             {
               key: 'a',
               header: '',
               className: 'text-right',
-              cell: (s) =>
+              render: (s) =>
                 canWrite && (
-                  <div className="flex justify-end" onClick={(e) => e.stopPropagation()}>
+                  <div className="flex justify-end">
                     <Button size="icon" variant="ghost" aria-label={`Sửa ${s.name}`} onClick={() => setDialog({ editing: s })}>
                       <Pencil className="h-3.5 w-3.5" />
                     </Button>

@@ -14,14 +14,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const brand = await load(slug);
   if (!brand) return { title: 'Không tìm thấy thương hiệu' };
+  const origin = brand.origin ? ' (' + brand.origin + ')' : '';
   return {
     title: `Thương hiệu ${brand.name} – giá sỉ`,
-    description: `Phân phối sỉ mỹ phẩm ${brand.name}${brand.origin ? ` (${brand.origin})` : ''} chính hãng.`,
+    description: `Phân phối sỉ mỹ phẩm ${brand.name}${origin} chính hãng.`,
     alternates: { canonical: `/thuong-hieu/${slug}` },
   };
 }
 
-export default async function BrandPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<SearchParams> }) {
+export default async function BrandPage({ params, searchParams }: Readonly<{ params: Promise<{ slug: string }>; searchParams: Promise<SearchParams> }>) {
   const [{ slug }, sp, tc, tl] = await Promise.all([params, searchParams, getTranslations('common'), getTranslations('listing')]);
   const brand = await load(slug);
   if (!brand) notFound();

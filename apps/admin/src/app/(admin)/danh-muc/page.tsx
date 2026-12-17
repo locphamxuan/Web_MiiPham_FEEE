@@ -1,7 +1,7 @@
 'use client';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ChevronRight, FolderTree, Pencil, Plus, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Permission } from '@b2b/shared';
@@ -32,12 +32,17 @@ function descendants(list: Category[], id: string): Set<string> {
   let grew = true;
   while (grew) {
     grew = false;
-    for (const c of list) if (c.parentId && out.has(c.parentId) && !out.has(c.id)) (out.add(c.id), (grew = true));
+    for (const c of list) {
+      if (c.parentId && out.has(c.parentId) && !out.has(c.id)) {
+        out.add(c.id);
+        grew = true;
+      }
+    }
   }
   return out;
 }
 
-function CategoryDialog({ open, onClose, editing, parentId, all }: { open: boolean; onClose: () => void; editing?: Category; parentId?: string; all: Category[] }) {
+function CategoryDialog({ open, onClose, editing, parentId, all }: Readonly<{ open: boolean; onClose: () => void; editing?: Category; parentId?: string; all: Category[] }>) {
   const { register, handleSubmit, control, formState } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -112,7 +117,7 @@ function CategoryDialog({ open, onClose, editing, parentId, all }: { open: boole
   );
 }
 
-function Row({ node, canWrite, onEdit, onAdd, onDelete, collapsed, toggle }: { node: TreeNode; canWrite: boolean; onEdit: (c: Category) => void; onAdd: (parentId: string) => void; onDelete: (c: Category) => void; collapsed: Set<string>; toggle: (id: string) => void }) {
+function Row({ node, canWrite, onEdit, onAdd, onDelete, collapsed, toggle }: Readonly<{ node: TreeNode; canWrite: boolean; onEdit: (c: Category) => void; onAdd: (parentId: string) => void; onDelete: (c: Category) => void; collapsed: Set<string>; toggle: (id: string) => void }>) {
   const open = !collapsed.has(node.id);
   return (
     <>
@@ -172,6 +177,34 @@ export default function CategoriesPage() {
   const tree = useMemo(() => buildTree(data ?? []), [data]);
   const remove = useMut((id: string) => api(`/admin/categories/${id}`, { method: 'DELETE' }), { success: 'Đã xoá danh mục', invalidate: [['categories']], onSuccess: () => setDel(null) });
   const canWrite = can(Permission.CatalogWrite);
+  const toggleCollapsed = (id: string) =>
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  let body: ReactNode;
+  if (isLoading) body = <LoadingBlock />;
+  else if (tree.length) {
+    body = (
+      <ul>
+        {tree.map((n) => (
+          <Row
+            key={n.id}
+            node={n}
+            canWrite={canWrite}
+            onEdit={(c) => setDialog({ editing: c })}
+            onAdd={(parentId) => setDialog({ parentId })}
+            onDelete={setDel}
+            collapsed={collapsed}
+            toggle={toggleCollapsed}
+          />
+        ))}
+      </ul>
+    );
+  } else body = <EmptyState icon={<FolderTree className="h-5 w-5" />} title="Chưa có danh mục" />;
 
   return (
     <RequirePerm perm={Permission.CatalogRead}>
@@ -186,28 +219,7 @@ export default function CategoriesPage() {
           )
         }
       />
-      <Card>
-        {isLoading ? (
-          <LoadingBlock />
-        ) : !tree.length ? (
-          <EmptyState icon={<FolderTree className="h-5 w-5" />} title="Chưa có danh mục" />
-        ) : (
-          <ul>
-            {tree.map((n) => (
-              <Row
-                key={n.id}
-                node={n}
-                canWrite={canWrite}
-                onEdit={(c) => setDialog({ editing: c })}
-                onAdd={(parentId) => setDialog({ parentId })}
-                onDelete={setDel}
-                collapsed={collapsed}
-                toggle={(id) => setCollapsed((s) => (s.has(id) ? (s.delete(id), new Set(s)) : new Set(s).add(id)))}
-              />
-            ))}
-          </ul>
-        )}
-      </Card>
+      <Card>{body}</Card>
       {dialog && <CategoryDialog open onClose={() => setDialog(null)} editing={dialog.editing} parentId={dialog.parentId} all={data ?? []} />}
       <ConfirmDialog
         open={!!del}

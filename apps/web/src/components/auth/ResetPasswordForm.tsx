@@ -10,7 +10,7 @@ import { errorMessage } from '@/lib/form';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Field';
 
-export function ResetPasswordForm({ token }: { token: string }) {
+export function ResetPasswordForm({ token }: Readonly<{ token: string }>) {
   const t = useTranslations('auth');
   const router = useRouter();
   const [password, setPassword] = useState('');

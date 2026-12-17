@@ -23,7 +23,7 @@ const genSchema = z.object({
 });
 type GenValues = z.infer<typeof genSchema>;
 
-export function GenerateAdDialog({ onClose, onDone }: { onClose: () => void; onDone: (c: AdCampaign) => void }) {
+export function GenerateAdDialog({ onClose, onDone }: Readonly<{ onClose: () => void; onDone: (c: AdCampaign) => void }>) {
   const accounts = useAdAccounts();
   const active = accounts.data?.filter((a) => a.isActive) ?? [];
   const { register, handleSubmit, control, formState, setError } = useForm<GenValues>({
@@ -113,7 +113,7 @@ export function GenerateAdDialog({ onClose, onDone }: { onClose: () => void; onD
   );
 }
 
-export function CreateAdDialog({ onClose, onDone }: { onClose: () => void; onDone: (c: AdCampaign) => void }) {
+export function CreateAdDialog({ onClose, onDone }: Readonly<{ onClose: () => void; onDone: (c: AdCampaign) => void }>) {
   const accounts = useAdAccounts();
   const active = accounts.data?.filter((a) => a.isActive) ?? [];
   const form = useForm<AdFormValues>({ resolver: zodResolver(adFormSchema), defaultValues: emptyAdForm() });

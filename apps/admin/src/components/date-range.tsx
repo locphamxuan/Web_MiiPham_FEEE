@@ -15,7 +15,7 @@ const PRESETS = [
   { label: '90 ngày', days: 90 },
 ];
 
-export function DateRangeFilter({ value, onChange, presets = true }: { value: Range; onChange: (r: Range) => void; presets?: boolean }) {
+export function DateRangeFilter({ value, onChange, presets = true }: Readonly<{ value: Range; onChange: (r: Range) => void; presets?: boolean }>) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       {presets &&

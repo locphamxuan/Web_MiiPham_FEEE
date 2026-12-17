@@ -37,7 +37,7 @@ const genSchema = z.object({
 });
 type GenValues = z.infer<typeof genSchema>;
 
-export function GenerateDialog({ onClose, onDone }: { onClose: () => void; onDone: (posts: SocialPost[]) => void }) {
+export function GenerateDialog({ onClose, onDone }: Readonly<{ onClose: () => void; onDone: (posts: SocialPost[]) => void }>) {
   const accounts = useAccounts();
   const { register, handleSubmit, control, formState } = useForm<GenValues>({
     resolver: zodResolver(genSchema),
@@ -139,7 +139,7 @@ const manualSchema = z.object({
 });
 type ManualValues = z.infer<typeof manualSchema>;
 
-export function ManualPostDialog({ onClose }: { onClose: () => void }) {
+export function ManualPostDialog({ onClose }: Readonly<{ onClose: () => void }>) {
   const accounts = useAccounts();
   const { register, handleSubmit, control, formState } = useForm<ManualValues>({
     resolver: zodResolver(manualSchema),
@@ -230,7 +230,7 @@ type EditValues = z.infer<typeof editSchema>;
 
 const METRIC_LABEL: Record<Exclude<keyof SocialMetrics, 'source'>, string> = { reach: 'Tiếp cận', reactions: 'Cảm xúc', comments: 'Bình luận', shares: 'Chia sẻ', clicks: 'Lượt bấm', leads: 'Khách tiềm năng' };
 
-function MetricsForm({ post }: { post: SocialPost }) {
+function MetricsForm({ post }: Readonly<{ post: SocialPost }>) {
   const [vals, setVals] = useState<Record<string, string>>(() =>
     Object.fromEntries(Object.keys(METRIC_LABEL).map((k) => [k, post.metrics?.[k as keyof typeof METRIC_LABEL]?.toString() ?? ''])),
   );
@@ -269,7 +269,7 @@ function MetricsForm({ post }: { post: SocialPost }) {
   );
 }
 
-export function PostDialog({ postId, onClose }: { postId: string; onClose: () => void }) {
+export function PostDialog({ postId, onClose }: Readonly<{ postId: string; onClose: () => void }>) {
   const { can } = useAuth();
   const actorName = useActorName();
   const { data: post, isLoading } = useQuery({ queryKey: ['social-post', postId], queryFn: () => api<SocialPost>(`/admin/marketing/posts/${postId}`) });
@@ -280,7 +280,7 @@ export function PostDialog({ postId, onClose }: { postId: string; onClose: () =>
   );
 }
 
-function PostBody({ post, canApprove, canWrite, actorName }: { post: SocialPost; canApprove: boolean; canWrite: boolean; actorName: ReturnType<typeof useActorName> }) {
+function PostBody({ post, canApprove, canWrite, actorName }: Readonly<{ post: SocialPost; canApprove: boolean; canWrite: boolean; actorName: ReturnType<typeof useActorName> }>) {
   const editable = canWrite && EDITABLE.includes(post.status);
   const [scheduleAt, setScheduleAt] = useState(toDateTimeInput(post.scheduledAt));
   const [note, setNote] = useState('');

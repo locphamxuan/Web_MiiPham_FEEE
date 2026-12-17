@@ -23,7 +23,7 @@ export function useAuth() {
 
 export const ME_KEY = ['auth', 'me'] as const;
 
-export function AuthGate({ children, fallback }: { children: React.ReactNode; fallback: React.ReactNode }) {
+export function AuthGate({ children, fallback }: Readonly<{ children: React.ReactNode; fallback: React.ReactNode }>) {
   const router = useRouter();
   const pathname = usePathname();
   const qc = useQueryClient();
@@ -77,7 +77,7 @@ export function AuthGate({ children, fallback }: { children: React.ReactNode; fa
 }
 
 /** Renders children only when the current user holds all permissions. */
-export function Can({ perm, children, fallback = null }: { perm: Permission | Permission[]; children: React.ReactNode; fallback?: React.ReactNode }) {
+export function Can({ perm, children, fallback = null }: Readonly<{ perm: Permission | Permission[]; children: React.ReactNode; fallback?: React.ReactNode }>) {
   const { can } = useAuth();
   const perms = Array.isArray(perm) ? perm : [perm];
   return <>{can(...perms) ? children : fallback}</>;

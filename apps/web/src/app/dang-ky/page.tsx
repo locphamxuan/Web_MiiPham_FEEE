@@ -7,7 +7,7 @@ import { safeNext } from '@/lib/safe-next';
 
 export const metadata: Metadata = { title: 'Đăng ký tài khoản', description: 'Đăng ký tài khoản mua sỉ mỹ phẩm miễn phí.' };
 
-export default async function RegisterPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+export default async function RegisterPage({ searchParams }: Readonly<{ searchParams: Promise<Record<string, string | string[] | undefined>> }>) {
   const [sp, t] = await Promise.all([searchParams, getTranslations('auth')]);
   const next = safeNext(sp.next);
   return (

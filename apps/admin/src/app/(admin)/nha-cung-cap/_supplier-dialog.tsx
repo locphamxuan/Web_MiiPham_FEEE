@@ -21,7 +21,7 @@ const schema = z.object({
 });
 type FormValues = z.infer<typeof schema>;
 
-export function SupplierDialog({ editing, onClose, onSaved }: { editing?: Supplier; onClose: () => void; onSaved?: (s: Supplier) => void }) {
+export function SupplierDialog({ editing, onClose, onSaved }: Readonly<{ editing?: Supplier; onClose: () => void; onSaved?: (s: Supplier) => void }>) {
   const { register, handleSubmit, formState } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {

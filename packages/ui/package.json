@@ -1,0 +1,20 @@
+{
+  "name": "@b2b/ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Frontend-only UI shared by the storefront and the admin (brand mark, status chip palette). Shipped as TypeScript source and compiled by Next.js (transpilePackages).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  },
+  "devDependencies": {
+    "@types/react": "*",
+    "typescript": "^6.0.3"
+  }
+}

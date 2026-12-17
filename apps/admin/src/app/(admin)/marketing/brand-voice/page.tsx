@@ -22,7 +22,7 @@ const schema = z.object({
 });
 type FormValues = z.infer<typeof schema>;
 
-function VoiceForm({ voice }: { voice: BrandVoice | null }) {
+function VoiceForm({ voice }: Readonly<{ voice: BrandVoice | null }>) {
   const { can } = useAuth();
   const canEdit = can(Permission.MarketingApprove);
   const { register, handleSubmit, control, formState, reset } = useForm<FormValues>({

@@ -6,10 +6,13 @@ import { EmptyState, Skeleton } from './empty-state';
 export interface Column<T> {
   key: string;
   header: React.ReactNode;
-  cell: (row: T) => React.ReactNode;
+  render: (row: T) => React.ReactNode;
   className?: string;
   headerClassName?: string;
 }
+
+/** Clicks on buttons, links and form controls inside a row do their own job and must not also open the row. */
+const isFromControl = (target: EventTarget) => target instanceof Element && target.closest('a,button,input,select,textarea,label,[role="switch"]') !== null;
 
 export function DataTable<T>({
   columns,
@@ -20,7 +23,7 @@ export function DataTable<T>({
   empty,
   rowClassName,
   className,
-}: {
+}: Readonly<{
   columns: Column<T>[];
   rows: T[] | undefined;
   loading?: boolean;
@@ -29,7 +32,7 @@ export function DataTable<T>({
   empty?: React.ReactNode;
   rowClassName?: (row: T) => string | undefined;
   className?: string;
-}) {
+}>) {
   return (
     <div className={cn('overflow-x-auto', className)}>
       <table className="w-full min-w-max border-collapse text-sm">
@@ -56,24 +59,24 @@ export function DataTable<T>({
             : rows?.map((r) => (
                 <tr
                   key={rowKey(r)}
-                  onClick={onRowClick ? () => onRowClick(r) : undefined}
+                  onClick={onRowClick ? (e) => !isFromControl(e.target) && onRowClick(r) : undefined}
                   className={cn('border-b border-line/70 transition-colors last:border-0 hover:bg-brand-50/40', onRowClick && 'cursor-pointer', rowClassName?.(r))}
                 >
                   {columns.map((c) => (
                     <td key={c.key} className={cn('px-3 py-2.5 align-middle first:pl-5 last:pr-5', c.className)}>
-                      {c.cell(r)}
+                      {c.render(r)}
                     </td>
                   ))}
                 </tr>
               ))}
         </tbody>
       </table>
-      {!loading && rows && rows.length === 0 && (empty ?? <EmptyState />)}
+      {!loading && rows?.length === 0 && (empty ?? <EmptyState />)}
     </div>
   );
 }
 
-export function Pagination({ page, totalPages, total, onChange, className }: { page: number; totalPages: number; total?: number; onChange: (p: number) => void; className?: string }) {
+export function Pagination({ page, totalPages, total, onChange, className }: Readonly<{ page: number; totalPages: number; total?: number; onChange: (p: number) => void; className?: string }>) {
   if (totalPages <= 1 && !total) return null;
   return (
     <div className={cn('flex items-center justify-between gap-3 border-t border-line px-5 py-2.5 text-xs text-muted', className)}>
@@ -94,6 +97,6 @@ export function Pagination({ page, totalPages, total, onChange, className }: { p
 }
 
 /** Filter bar shown above a table inside a card. */
-export function Toolbar({ children, className }: { children: React.ReactNode; className?: string }) {
+export function Toolbar({ children, className }: Readonly<{ children: React.ReactNode; className?: string }>) {
   return <div className={cn('flex flex-wrap items-center gap-2 border-b border-line px-5 py-3', className)}>{children}</div>;
 }

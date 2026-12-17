@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: 'Đặt hàng thành công', robots: 
 type SP = Record<string, string | string[] | undefined>;
 const str = (v: string | string[] | undefined) => (typeof v === 'string' ? v : '');
 
-export default async function SuccessPage({ searchParams }: { searchParams: Promise<SP> }) {
+export default async function SuccessPage({ searchParams }: Readonly<{ searchParams: Promise<SP> }>) {
   const sp = await searchParams;
   const type = str(sp.type) === 'rfq' ? 'rfq' : 'order';
   const code = str(sp.code).slice(0, 40);

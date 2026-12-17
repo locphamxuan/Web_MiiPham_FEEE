@@ -13,6 +13,11 @@ import { formatDate, formatNumber, formatVnd } from '@/lib/format';
 import type { CustomerDetail } from '@/lib/types';
 import { CustomerDialog } from '../_customer-dialog';
 
+function lastLoginLabel(c: CustomerDetail) {
+  if (c.lastLoginAt) return formatDate(c.lastLoginAt, true);
+  return c.hasAccount ? 'Chưa đăng nhập' : 'Không có tài khoản';
+}
+
 export default function CustomerDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { can } = useAuth();
@@ -22,6 +27,7 @@ export default function CustomerDetailPage() {
   if (isLoading) return <LoadingBlock />;
   if (error || !c) return <Alert tone="error">{errorMessage(error)}</Alert>;
   const address = [c.address, c.ward, c.district, c.province].filter(Boolean).join(', ');
+  const sourceNote = c.source ? ` · Nguồn: ${c.source}` : '';
 
   return (
     <RequirePerm perm={Permission.CustomerRead}>
@@ -34,7 +40,7 @@ export default function CustomerDetailPage() {
             {!c.isActive && <Badge tone="red">Đã khoá</Badge>}
           </>
         }
-        description={`Tạo ngày ${formatDate(c.createdAt)}${c.source ? ` · Nguồn: ${c.source}` : ''}`}
+        description={`Tạo ngày ${formatDate(c.createdAt)}${sourceNote}`}
         actions={
           can(Permission.CustomerWrite) && (
             <Button variant="outline" onClick={() => setEdit(true)}>
@@ -48,7 +54,7 @@ export default function CustomerDetailPage() {
           ['Số đơn (không tính huỷ)', formatNumber(c.stats.orderCount)],
           ['Tổng giá trị đơn', formatVnd(c.stats.totalValue)],
           ['Yêu cầu báo giá', formatNumber(c.rfqs.length)],
-          ['Đăng nhập gần nhất', c.lastLoginAt ? formatDate(c.lastLoginAt, true) : c.hasAccount ? 'Chưa đăng nhập' : 'Không có tài khoản'],
+          ['Đăng nhập gần nhất', lastLoginLabel(c)],
         ].map(([k, v]) => (
           <Card key={k} className="p-4">
             <p className="text-xs text-muted">{k}</p>
@@ -101,11 +107,11 @@ export default function CustomerDetailPage() {
               rowKey={(o) => o.id}
               empty={<p className="px-5 py-6 text-sm text-muted">Chưa có đơn hàng.</p>}
               columns={[
-                { key: 'c', header: 'Mã đơn', cell: (o) => <Link href={`/don-hang/${o.id}`} className="font-medium text-brand-700 hover:underline">{o.code}</Link> },
-                { key: 'd', header: 'Ngày', cell: (o) => formatDate(o.createdAt) },
-                { key: 't', header: 'Tổng', cell: (o) => formatVnd(o.total), className: 'tabular-nums' },
-                { key: 's', header: 'Trạng thái', cell: (o) => <StatusBadge kind="order" status={o.status} /> },
-                { key: 'p', header: 'Thanh toán', cell: (o) => <StatusBadge kind="payment" status={o.paymentStatus} /> },
+                { key: 'c', header: 'Mã đơn', render: (o) => <Link href={`/don-hang/${o.id}`} className="font-medium text-brand-700 hover:underline">{o.code}</Link> },
+                { key: 'd', header: 'Ngày', render: (o) => formatDate(o.createdAt) },
+                { key: 't', header: 'Tổng', render: (o) => formatVnd(o.total), className: 'tabular-nums' },
+                { key: 's', header: 'Trạng thái', render: (o) => <StatusBadge kind="order" status={o.status} /> },
+                { key: 'p', header: 'Thanh toán', render: (o) => <StatusBadge kind="payment" status={o.paymentStatus} /> },
               ]}
             />
           </Card>
@@ -116,9 +122,9 @@ export default function CustomerDetailPage() {
               rowKey={(r) => r.id}
               empty={<p className="px-5 py-6 text-sm text-muted">Chưa có yêu cầu báo giá.</p>}
               columns={[
-                { key: 'c', header: 'Mã', cell: (r) => <Link href={`/bao-gia/${r.id}`} className="font-medium text-brand-700 hover:underline">{r.code}</Link> },
-                { key: 'd', header: 'Ngày gửi', cell: (r) => formatDate(r.createdAt) },
-                { key: 's', header: 'Trạng thái', cell: (r) => <StatusBadge kind="rfq" status={r.status} /> },
+                { key: 'c', header: 'Mã', render: (r) => <Link href={`/bao-gia/${r.id}`} className="font-medium text-brand-700 hover:underline">{r.code}</Link> },
+                { key: 'd', header: 'Ngày gửi', render: (r) => formatDate(r.createdAt) },
+                { key: 's', header: 'Trạng thái', render: (r) => <StatusBadge kind="rfq" status={r.status} /> },
               ]}
             />
           </Card>

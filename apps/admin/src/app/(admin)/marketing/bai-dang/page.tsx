@@ -15,7 +15,7 @@ import { GenerateDialog, ManualPostDialog, PostDialog } from './_post-dialogs';
 const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 
-function Calendar({ status, onOpen }: { status: string; onOpen: (id: string) => void }) {
+function Calendar({ status, onOpen }: Readonly<{ status: string; onOpen: (id: string) => void }>) {
   const [month, setMonth] = useState(() => {
     const n = new Date();
     return new Date(n.getFullYear(), n.getMonth(), 1);
@@ -40,7 +40,8 @@ function Calendar({ status, onOpen }: { status: string; onOpen: (id: string) => 
   const days = to.getDate();
   const cells = Array.from({ length: Math.ceil((offset + days) / 7) * 7 }, (_, i) => {
     const n = i - offset + 1;
-    return n >= 1 && n <= days ? new Date(month.getFullYear(), month.getMonth(), n) : null;
+    const date = n >= 1 && n <= days ? new Date(month.getFullYear(), month.getMonth(), n) : null;
+    return { id: date ? dayKey(date) : `blank-${n}`, date };
   });
   const today = dayKey(new Date());
 
@@ -67,10 +68,10 @@ function Calendar({ status, onOpen }: { status: string; onOpen: (id: string) => 
                 {w}
               </div>
             ))}
-            {cells.map((d, i) => {
+            {cells.map(({ id, date: d }) => {
               const posts = d ? (byDay.get(dayKey(d)) ?? []) : [];
               return (
-                <div key={i} className={cn('min-h-28 border-r border-b border-line p-1.5 [&:nth-child(7n)]:border-r-0', !d && 'bg-surface/50')}>
+                <div key={id} className={cn('min-h-28 border-r border-b border-line p-1.5 [&:nth-child(7n)]:border-r-0', !d && 'bg-surface/50')}>
                   {d && (
                     <>
                       <p className={cn('mb-1 text-right text-[11px]', dayKey(d) === today ? 'font-bold text-brand-600' : 'text-muted')}>{d.getDate()}</p>
@@ -167,7 +168,7 @@ export default function SocialPostsPage() {
                 {
                   key: 'c',
                   header: 'Nội dung',
-                  cell: (p) => (
+                  render: (p) => (
                     <div className="flex max-w-md items-center gap-3">
                       {p.mediaUrls[0] && (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -180,19 +181,19 @@ export default function SocialPostsPage() {
                     </div>
                   ),
                 },
-                { key: 'ch', header: 'Kênh', cell: (p) => <span className="text-xs">{CHANNEL_LABEL[p.socialAccount.channel]} · {p.socialAccount.name}</span> },
-                { key: 'sc', header: 'Lịch / đã đăng', cell: (p) => <span className="text-xs">{formatDate(p.publishedAt ?? p.scheduledAt, true)}</span> },
+                { key: 'ch', header: 'Kênh', render: (p) => <span className="text-xs">{CHANNEL_LABEL[p.socialAccount.channel]} · {p.socialAccount.name}</span> },
+                { key: 'sc', header: 'Lịch / đã đăng', render: (p) => <span className="text-xs">{formatDate(p.publishedAt ?? p.scheduledAt, true)}</span> },
                 {
                   key: 's',
                   header: 'Trạng thái',
-                  cell: (p) => (
+                  render: (p) => (
                     <span className="inline-flex items-center gap-1">
                       <StatusBadge kind="social" status={p.status} />
                       {p.error && <AlertTriangle className="h-3.5 w-3.5 text-amber-500" aria-label={p.error} />}
                     </span>
                   ),
                 },
-                { key: 'u', header: 'Người tạo', cell: (p) => <span className="text-xs">{p.createdBy?.fullName ?? '—'}</span> },
+                { key: 'u', header: 'Người tạo', render: (p) => <span className="text-xs">{p.createdBy?.fullName ?? '—'}</span> },
               ]}
             />
             {data && <Pagination page={data.page} totalPages={data.totalPages} total={data.total} onChange={setPage} />}

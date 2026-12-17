@@ -24,9 +24,9 @@ type ManualStatus = 'REVIEWING' | 'REJECTED' | 'CLOSED';
 const MANUAL: ManualStatus[] = ['REVIEWING', 'REJECTED', 'CLOSED'];
 const STATUS_ACTION: Record<ManualStatus, string> = { REVIEWING: 'Tiếp nhận xử lý', REJECTED: 'Từ chối', CLOSED: 'Đóng yêu cầu' };
 
-function NoteDialog({ rfq, onClose }: { rfq: Rfq; onClose: () => void }) {
+function NoteDialog({ rfq, onClose }: Readonly<{ rfq: Rfq; onClose: () => void }>) {
   const staff = useStaffList();
-  const [assignedToId, setAssigned] = useState(rfq.assignedToId ?? '');
+  const [assignedToId, setAssignedToId] = useState(rfq.assignedToId ?? '');
   const [note, setNote] = useState(rfq.internalNote ?? '');
   const m = useMut(
     () => api(`/admin/rfqs/${rfq.id}`, { method: 'PATCH', body: { internalNote: nullify(note), ...(staff.data ? { assignedToId: assignedToId || null } : {}) } }),
@@ -50,7 +50,7 @@ function NoteDialog({ rfq, onClose }: { rfq: Rfq; onClose: () => void }) {
     >
       <div className="space-y-4">
         <Field label="Nhân viên phụ trách" hint={!staff.data ? 'Cần quyền quản lý nhân viên để xem danh sách phân công' : undefined}>
-          <Select value={assignedToId} onChange={(e) => setAssigned(e.target.value)} disabled={!staff.data}>
+          <Select value={assignedToId} onChange={(e) => setAssignedToId(e.target.value)} disabled={!staff.data}>
             <option value="">— Chưa phân công —</option>
             {rfq.assignedTo && !staff.data && <option value={rfq.assignedTo.id}>{rfq.assignedTo.fullName}</option>}
             {staff.data
@@ -70,7 +70,7 @@ function NoteDialog({ rfq, onClose }: { rfq: Rfq; onClose: () => void }) {
   );
 }
 
-function QuoteCard({ q, rfq, canWrite, onSent }: { q: Quote; rfq: Rfq; canWrite: boolean; onSent: (link: string) => void }) {
+function QuoteCard({ q, rfq, canWrite, onSent }: Readonly<{ q: Quote; rfq: Rfq; canWrite: boolean; onSent: (link: string) => void }>) {
   const [confirmSend, setConfirmSend] = useState(false);
   const send = useMut(() => api<Quote>(`/admin/quotes/${q.id}/send`, { method: 'POST' }), {
     success: 'Đã gửi báo giá cho khách',
@@ -108,10 +108,10 @@ function QuoteCard({ q, rfq, canWrite, onSent }: { q: Quote; rfq: Rfq; canWrite:
         rows={q.items}
         rowKey={(i) => i.id}
         columns={[
-          { key: 'p', header: 'Sản phẩm', cell: (i) => <span>{i.productName} <span className="text-xs text-muted">({i.sku} · {i.variantName})</span></span> },
-          { key: 'q', header: 'SL', cell: (i) => formatNumber(i.qty), className: 'text-right tabular-nums', headerClassName: 'text-right' },
-          { key: 'u', header: 'Đơn giá', cell: (i) => formatVnd(i.unitPrice), className: 'text-right tabular-nums', headerClassName: 'text-right' },
-          { key: 't', header: 'Thành tiền', cell: (i) => formatVnd(i.lineTotal), className: 'text-right tabular-nums', headerClassName: 'text-right' },
+          { key: 'p', header: 'Sản phẩm', render: (i) => <span>{i.productName} <span className="text-xs text-muted">({i.sku} · {i.variantName})</span></span> },
+          { key: 'q', header: 'SL', render: (i) => formatNumber(i.qty), className: 'text-right tabular-nums', headerClassName: 'text-right' },
+          { key: 'u', header: 'Đơn giá', render: (i) => formatVnd(i.unitPrice), className: 'text-right tabular-nums', headerClassName: 'text-right' },
+          { key: 't', header: 'Thành tiền', render: (i) => formatVnd(i.lineTotal), className: 'text-right tabular-nums', headerClassName: 'text-right' },
         ]}
       />
       <div className="flex flex-wrap justify-between gap-3 border-t border-line px-4 py-2.5 text-sm">
@@ -162,6 +162,7 @@ export default function RfqDetailPage() {
   const canWrite = can(Permission.RfqWrite);
   const manual = RFQ_TRANSITIONS[r.status].filter((s: RfqStatus): s is ManualStatus => (MANUAL as string[]).includes(s));
   const canQuote = canWrite && ['NEW', 'REVIEWING', 'QUOTED'].includes(r.status);
+  const assigneeNote = r.assignedTo ? ` · Phụ trách: ${r.assignedTo.fullName}` : '';
   const convertible = r.quotes.filter((q) => q.status === 'SENT' || q.status === 'ACCEPTED');
   const canConvert = can(Permission.RfqWrite, Permission.OrderWrite) && ['QUOTED', 'CUSTOMER_CONFIRMED'].includes(r.status) && convertible.length > 0;
 
@@ -171,7 +172,7 @@ export default function RfqDetailPage() {
         back="/bao-gia"
         title={`Yêu cầu ${r.code}`}
         badge={<StatusBadge kind="rfq" status={r.status} />}
-        description={`Gửi lúc ${formatDate(r.createdAt, true)}${r.assignedTo ? ` · Phụ trách: ${r.assignedTo.fullName}` : ''}`}
+        description={`Gửi lúc ${formatDate(r.createdAt, true)}${assigneeNote}`}
         actions={
           <>
             {canWrite &&
@@ -213,7 +214,7 @@ export default function RfqDetailPage() {
                 {
                   key: 'p',
                   header: 'Sản phẩm',
-                  cell: (i) => (
+                  render: (i) => (
                     <div>
                       <p className="font-medium">{i.productName}</p>
                       <p className="text-xs text-muted">
@@ -222,8 +223,8 @@ export default function RfqDetailPage() {
                     </div>
                   ),
                 },
-                { key: 'q', header: 'Số lượng', cell: (i) => formatNumber(i.qty), className: 'text-right tabular-nums', headerClassName: 'text-right' },
-                { key: 'n', header: 'Ghi chú', cell: (i) => <span className="text-xs text-muted">{i.note ?? '—'}</span> },
+                { key: 'q', header: 'Số lượng', render: (i) => formatNumber(i.qty), className: 'text-right tabular-nums', headerClassName: 'text-right' },
+                { key: 'n', header: 'Ghi chú', render: (i) => <span className="text-xs text-muted">{i.note ?? '—'}</span> },
               ]}
             />
             {r.note && (

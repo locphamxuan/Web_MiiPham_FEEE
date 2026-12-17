@@ -16,7 +16,7 @@ export function Dialog({
   children,
   footer,
   size = 'md',
-}: {
+}: Readonly<{
   open: boolean;
   onClose: () => void;
   title: React.ReactNode;
@@ -24,9 +24,9 @@ export function Dialog({
   children: React.ReactNode;
   footer?: React.ReactNode;
   size?: keyof typeof sizes;
-}) {
+}>) {
   const titleId = useId();
-  const panel = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDialogElement>(null);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
@@ -69,8 +69,16 @@ export function Dialog({
 
   if (!open || !mounted) return null;
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/40 p-4 backdrop-blur-[1px] sm:p-8" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={panel} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} className={cn('my-auto w-full rounded-card bg-white shadow-xl outline-none', sizes[size])}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/40 p-4 backdrop-blur-[1px] sm:p-8">
+      <button type="button" tabIndex={-1} aria-label="Đóng" className="fixed inset-0 cursor-default" onClick={onClose} />
+      <dialog
+        ref={panel}
+        open
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className={cn('relative m-0 my-auto w-full rounded-card border-0 bg-white p-0 text-inherit shadow-xl outline-none', sizes[size])}
+      >
         <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
           <div>
             <h2 id={titleId} className="text-base font-semibold">
@@ -84,7 +92,7 @@ export function Dialog({
         </div>
         <div className="max-h-[calc(100vh-12rem)] overflow-y-auto px-5 py-4">{children}</div>
         {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line bg-surface/60 px-5 py-3 rounded-b-card">{footer}</div>}
-      </div>
+      </dialog>
     </div>,
     document.body,
   );
@@ -101,7 +109,7 @@ export function ConfirmDialog({
   danger,
   loading,
   reason,
-}: {
+}: Readonly<{
   open: boolean;
   onClose: () => void;
   onConfirm: (reason: string) => void;
@@ -111,7 +119,7 @@ export function ConfirmDialog({
   danger?: boolean;
   loading?: boolean;
   reason?: { label: string; required?: boolean; placeholder?: string };
-}) {
+}>) {
   const [text, setText] = useState('');
   useEffect(() => {
     if (open) setText('');

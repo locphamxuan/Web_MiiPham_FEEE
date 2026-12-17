@@ -25,7 +25,7 @@ const connectSchema = z.object({
 });
 type ConnectValues = z.infer<typeof connectSchema>;
 
-function ConnectDialog({ onClose }: { onClose: () => void }) {
+function ConnectDialog({ onClose }: Readonly<{ onClose: () => void }>) {
   const { register, handleSubmit, formState } = useForm<ConnectValues>({
     resolver: zodResolver(connectSchema),
     defaultValues: { channel: 'FACEBOOK', externalId: '', name: '', accessToken: '', refreshToken: '', tokenExpiresAt: '' },
@@ -87,7 +87,7 @@ function ConnectDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-function FacebookDialog({ onClose }: { onClose: () => void }) {
+function FacebookDialog({ onClose }: Readonly<{ onClose: () => void }>) {
   const [token, setToken] = useState('');
   const m = useMut(() => api<unknown>('/admin/marketing/accounts/facebook', { method: 'POST', body: { userAccessToken: token.trim() } }), {
     success: 'Đã kết nối các Facebook Page (và Instagram liên kết nếu có)',
@@ -121,6 +121,12 @@ function FacebookDialog({ onClose }: { onClose: () => void }) {
       </div>
     </Dialog>
   );
+}
+
+function TokenExpiry({ expiresAt }: Readonly<{ expiresAt: SocialAccount['tokenExpiresAt'] }>) {
+  if (!expiresAt) return <span className="text-xs text-muted">Không hết hạn</span>;
+  if (new Date(expiresAt) < new Date()) return <Badge tone="red">Hết hạn {formatDate(expiresAt)}</Badge>;
+  return <span className="text-xs">Đến {formatDate(expiresAt)}</span>;
 }
 
 export default function ChannelsPage() {
@@ -161,7 +167,7 @@ export default function ChannelsPage() {
             {
               key: 'n',
               header: 'Kênh',
-              cell: (a) => (
+              render: (a) => (
                 <div>
                   <p className="font-medium">{a.name}</p>
                   <p className="text-xs text-muted">
@@ -173,21 +179,14 @@ export default function ChannelsPage() {
             {
               key: 'tk',
               header: 'Token',
-              cell: (a) =>
-                !a.tokenExpiresAt ? (
-                  <span className="text-xs text-muted">Không hết hạn</span>
-                ) : new Date(a.tokenExpiresAt) < new Date() ? (
-                  <Badge tone="red">Hết hạn {formatDate(a.tokenExpiresAt)}</Badge>
-                ) : (
-                  <span className="text-xs">Đến {formatDate(a.tokenExpiresAt)}</span>
-                ),
+              render: (a) => <TokenExpiry expiresAt={a.tokenExpiresAt} />,
             },
-            { key: 'p', header: 'Bài đăng', cell: (a) => a._count?.posts ?? 0, className: 'tabular-nums' },
-            { key: 'c', header: 'Kết nối bởi', cell: (a) => <span className="text-xs">{a.connectedBy?.fullName ?? '—'} · {formatDate(a.createdAt)}</span> },
+            { key: 'p', header: 'Bài đăng', render: (a) => a._count?.posts ?? 0, className: 'tabular-nums' },
+            { key: 'c', header: 'Kết nối bởi', render: (a) => <span className="text-xs">{a.connectedBy?.fullName ?? '—'} · {formatDate(a.createdAt)}</span> },
             {
               key: 'auto',
               header: 'Tự động đăng',
-              cell: (a) => (
+              render: (a) => (
                 <div className="flex items-center gap-2">
                   <Switch checked={a.autoPublish} disabled={!canConnect} onChange={(v) => update.mutate({ id: a.id, body: { autoPublish: v } })} label="Tự động đăng" />
                   <span className="text-xs text-muted">{a.autoPublish ? 'Bật' : 'Tắt'}</span>
@@ -197,7 +196,7 @@ export default function ChannelsPage() {
             {
               key: 'act',
               header: 'Hoạt động',
-              cell: (a) => <Switch checked={a.isActive} disabled={!canConnect} onChange={(v) => update.mutate({ id: a.id, body: { isActive: v } })} label="Kênh hoạt động" />,
+              render: (a) => <Switch checked={a.isActive} disabled={!canConnect} onChange={(v) => update.mutate({ id: a.id, body: { isActive: v } })} label="Kênh hoạt động" />,
             },
           ]}
         />

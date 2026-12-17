@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { XqMark } from '@/components/brand/XqMark';
+import { XqMark } from '@b2b/ui';
 
 export async function Logo() {
   const t = await getTranslations('common');

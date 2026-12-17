@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { cn } from '@/lib/format';
 
 /** Numeric stepper. Commits on blur/enter; step buttons move by `step` but never below `min`. */
-export function QuantityInput({ value, onChange, min = 1, step = 1, id, invalid, className, label }: { value: number; onChange: (v: number) => void; min?: number; step?: number; id?: string; invalid?: boolean; className?: string; label?: string }) {
+export function QuantityInput({ value, onChange, min = 1, step = 1, id, invalid, className, label }: Readonly<{ value: number; onChange: (v: number) => void; min?: number; step?: number; id?: string; invalid?: boolean; className?: string; label?: string }>) {
   const t = useTranslations('product');
   const [text, setText] = useState(String(value));
   useEffect(() => setText(String(value)), [value]);

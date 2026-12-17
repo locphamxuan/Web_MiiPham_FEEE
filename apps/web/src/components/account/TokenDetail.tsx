@@ -12,7 +12,7 @@ import { OrderDetailView } from '@/components/order/OrderDetailView';
 import { RfqDetailView } from '@/components/order/RfqDetailView';
 
 /** Account detail pages reuse the access-token endpoints (token comes from /store/me/orders|rfqs). */
-export function TokenDetail({ kind, code, token }: { kind: 'order' | 'rfq'; code: string; token: string }) {
+export function TokenDetail({ kind, code, token }: Readonly<{ kind: 'order' | 'rfq'; code: string; token: string }>) {
   const t = useTranslations('account');
   const tc = useTranslations('common');
   const [data, setData] = useState<Order | Rfq | null>(null);
@@ -29,21 +29,20 @@ export function TokenDetail({ kind, code, token }: { kind: 'order' | 'rfq'; code
     };
   }, [kind, code, token]);
 
+  const renderContent = () => {
+    if (error) return <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</p>;
+    if (!data) return <Spinner label={tc('loading')} />;
+    if (kind === 'order') return <OrderDetailView order={data as Order} />;
+    return <RfqDetailView rfq={data as Rfq} />;
+  };
+
   const back = kind === 'order' ? { href: '/tai-khoan/don-hang', label: t('backToOrders') } : { href: '/tai-khoan/yeu-cau-bao-gia', label: t('backToRfqs') };
   return (
     <div className="space-y-4">
       <Link href={back.href} className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:underline">
         <ArrowLeft className="size-4" aria-hidden /> {back.label}
       </Link>
-      {error ? (
-        <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</p>
-      ) : !data ? (
-        <Spinner label={tc('loading')} />
-      ) : kind === 'order' ? (
-        <OrderDetailView order={data as Order} />
-      ) : (
-        <RfqDetailView rfq={data as Rfq} />
-      )}
+      {renderContent()}
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { cn } from '@/lib/format';
 
 /** Server-rendered pagination that preserves current search params. */
-export async function Pagination({ page, totalPages, basePath, params }: { page: number; totalPages: number; basePath: string; params?: Record<string, string | undefined> }) {
+export async function Pagination({ page, totalPages, basePath, params }: Readonly<{ page: number; totalPages: number; basePath: string; params?: Record<string, string | undefined> }>) {
   if (totalPages <= 1) return null;
   const t = await getTranslations('common');
   const href = (p: number) => {
@@ -28,12 +28,16 @@ export async function Pagination({ page, totalPages, basePath, params }: { page:
           <ChevronLeft className="size-4" />
         </span>
       )}
-      {pages.map((p, i) =>
-        p === '…' ? (
-          <span key={`e${i}`} className="px-2 text-muted">
-            …
-          </span>
-        ) : (
+      {pages.map((item) => {
+        if (item.kind === 'gap') {
+          return (
+            <span key={`gap-${item.after}`} className="px-2 text-muted">
+              …
+            </span>
+          );
+        }
+        const p = item.page;
+        return (
           <Link
             key={p}
             href={href(p)}
@@ -43,8 +47,8 @@ export async function Pagination({ page, totalPages, basePath, params }: { page:
           >
             {p}
           </Link>
-        ),
-      )}
+        );
+      })}
       {page < totalPages ? (
         <Link href={href(page + 1)} className={cn(itemCls, 'hover:bg-brand-50')} aria-label={t('next')}>
           <ChevronRight className="size-4" />
@@ -58,13 +62,16 @@ export async function Pagination({ page, totalPages, basePath, params }: { page:
   );
 }
 
-function pageWindow(page: number, total: number): (number | '…')[] {
+type PageItem = { kind: 'page'; page: number } | { kind: 'gap'; after: number };
+
+function pageWindow(page: number, total: number): PageItem[] {
   const set = new Set([1, total, page - 1, page, page + 1].filter((p) => p >= 1 && p <= total));
   const sorted = [...set].sort((a, b) => a - b);
-  const out: (number | '…')[] = [];
+  const out: PageItem[] = [];
   sorted.forEach((p, i) => {
-    if (i > 0 && p - sorted[i - 1]! > 1) out.push('…');
-    out.push(p);
+    const prev = sorted[i - 1];
+    if (prev !== undefined && p - prev > 1) out.push({ kind: 'gap', after: prev });
+    out.push({ kind: 'page', page: p });
   });
   return out;
 }

@@ -5,7 +5,7 @@ import { AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button, LinkButton } from '@/components/ui/Button';
 
-export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function ErrorPage({ error, reset }: Readonly<{ error: Error & { digest?: string }; reset: () => void }>) {
   const t = useTranslations('errors');
   const tc = useTranslations('common');
   useEffect(() => console.error(error), [error]);

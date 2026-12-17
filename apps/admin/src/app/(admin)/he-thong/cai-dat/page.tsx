@@ -38,7 +38,7 @@ function SettingCard<T extends FieldValues>({
   settingKey,
   canEdit,
   children,
-}: {
+}: Readonly<{
   title: string;
   description?: string;
   schema: z.ZodType<T, T>;
@@ -47,7 +47,7 @@ function SettingCard<T extends FieldValues>({
   settingKey: string;
   canEdit: boolean;
   children: (f: ReturnType<typeof useForm<T>>) => React.ReactNode;
-}) {
+}>) {
   const form = useForm<T>({ resolver: zodResolver(schema), defaultValues: defaults as never });
   const m = useMut((v: T) => api(`/admin/settings/${settingKey}`, { method: 'PUT', body: toBody(v) }), {
     success: `Đã lưu ${title.toLowerCase()}`,

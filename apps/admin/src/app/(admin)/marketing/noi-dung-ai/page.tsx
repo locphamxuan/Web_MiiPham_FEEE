@@ -40,23 +40,23 @@ export default function AiGenerationsPage() {
           onRowClick={setOpen}
           empty={<EmptyState icon={<ScrollText className="h-5 w-5" />} title="Chưa có nội dung AI nào" />}
           columns={[
-            { key: 't', header: 'Thời gian', cell: (g) => <span className="text-xs">{formatDate(g.createdAt, true)}</span> },
-            { key: 'k', header: 'Loại', cell: (g) => <Badge tone={KIND[g.kind].tone}>{KIND[g.kind].label}</Badge> },
+            { key: 't', header: 'Thời gian', render: (g) => <span className="text-xs">{formatDate(g.createdAt, true)}</span> },
+            { key: 'k', header: 'Loại', render: (g) => <Badge tone={KIND[g.kind].tone}>{KIND[g.kind].label}</Badge> },
             {
               key: 'p',
               header: 'Sản phẩm',
-              cell: (g) =>
+              render: (g) =>
                 g.productId ? (
-                  <Link href={`/san-pham/${g.productId}`} onClick={(e) => e.stopPropagation()} className="hover:text-brand-700">
+                  <Link href={`/san-pham/${g.productId}`} className="hover:text-brand-700">
                     {g.product?.name ?? '—'}
                   </Link>
                 ) : (
                   '—'
                 ),
             },
-            { key: 'm', header: 'Mô hình', cell: (g) => <span className="text-xs text-muted">{g.provider} / {g.model}</span> },
-            { key: 'tk', header: 'Token (vào/ra)', cell: (g) => <span className="text-xs tabular-nums">{formatNumber(g.tokensIn)} / {formatNumber(g.tokensOut)}</span> },
-            { key: 'u', header: 'Người tạo', cell: (g) => g.createdBy?.fullName ?? '—' },
+            { key: 'm', header: 'Mô hình', render: (g) => <span className="text-xs text-muted">{g.provider} / {g.model}</span> },
+            { key: 'tk', header: 'Token (vào/ra)', render: (g) => <span className="text-xs tabular-nums">{formatNumber(g.tokensIn)} / {formatNumber(g.tokensOut)}</span> },
+            { key: 'u', header: 'Người tạo', render: (g) => g.createdBy?.fullName ?? '—' },
           ]}
         />
         {data && <Pagination page={data.page} totalPages={data.totalPages} total={data.total} onChange={setPage} />}

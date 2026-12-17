@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { ORDER_STATUS_LABEL, OrderStatus, Permission } from '@b2b/shared';
 import { fillSeries, RevenueChart } from '@/components/charts';
-import { DateRangeFilter, lastDays } from '@/components/date-range';
+import { DateRangeFilter, lastDays, type Range } from '@/components/date-range';
 import { RequirePerm } from '@/components/forbidden';
 import { Card, CardBody, CardHeader, DataTable, LoadingBlock, PageHeader, StatusBadge } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -13,7 +13,7 @@ import { useAuth } from '@/lib/auth';
 import { dayEndIso, dayStartIso, formatDate, formatNumber, formatVnd } from '@/lib/format';
 import type { DashboardOverview, SalesReport } from '@/lib/types';
 
-function Kpi({ icon: Icon, label, value, hint, href, tone = 'pink' }: { icon: React.ElementType; label: string; value: React.ReactNode; hint?: string; href?: string; tone?: 'pink' | 'amber' | 'sky' | 'emerald' }) {
+function Kpi({ icon: Icon, label, value, hint, href, tone = 'pink' }: Readonly<{ icon: React.ElementType; label: string; value: React.ReactNode; hint?: string; href?: string; tone?: 'pink' | 'amber' | 'sky' | 'emerald' }>) {
   const tones = { pink: 'bg-brand-50 text-brand-600', amber: 'bg-amber-50 text-amber-600', sky: 'bg-sky-50 text-sky-600', emerald: 'bg-emerald-50 text-emerald-600' };
   const body = (
     <Card className="h-full p-4 transition-shadow hover:shadow-md">
@@ -28,6 +28,12 @@ function Kpi({ icon: Icon, label, value, hint, href, tone = 'pink' }: { icon: Re
     </Card>
   );
   return href ? <Link href={href}>{body}</Link> : body;
+}
+
+function RevenueBody({ allowed, isLoading, report, range }: Readonly<{ allowed: boolean; isLoading: boolean; report: SalesReport | undefined; range: Range }>) {
+  if (!allowed) return <p className="text-sm text-muted">Bạn chưa có quyền xem báo cáo.</p>;
+  if (isLoading || !report) return <LoadingBlock className="py-24" />;
+  return <RevenueChart data={fillSeries(report.series, range)} />;
 }
 
 export default function DashboardPage() {
@@ -65,13 +71,7 @@ export default function DashboardPage() {
                 description={sales.data ? `${formatVnd(sales.data.totals.revenue)} · ${sales.data.totals.orders} đơn trong khoảng đã chọn` : 'Đơn đã xác nhận trở đi'}
               />
               <CardBody>
-                {!can(Permission.ReportView) ? (
-                  <p className="text-sm text-muted">Bạn chưa có quyền xem báo cáo.</p>
-                ) : sales.isLoading || !sales.data ? (
-                  <LoadingBlock className="py-24" />
-                ) : (
-                  <RevenueChart data={fillSeries(sales.data.series, range)} />
-                )}
+                <RevenueBody allowed={can(Permission.ReportView)} isLoading={sales.isLoading} report={sales.data} range={range} />
               </CardBody>
             </Card>
             <Card>
@@ -121,10 +121,10 @@ export default function DashboardPage() {
                 rowKey={(r) => r.id}
                 empty={<p className="px-5 py-8 text-center text-sm text-muted">Chưa có đơn hàng</p>}
                 columns={[
-                  { key: 'code', header: 'Mã', cell: (r) => <Link href={`/don-hang/${r.id}`} className="font-medium text-brand-700 hover:underline">{r.code}</Link> },
-                  { key: 'c', header: 'Khách', cell: (r) => <span className="block max-w-32 truncate">{r.companyName || r.fullName}</span> },
-                  { key: 't', header: 'Tổng', cell: (r) => <span className="tabular-nums">{formatVnd(r.total)}</span> },
-                  { key: 's', header: 'Trạng thái', cell: (r) => <StatusBadge kind="order" status={r.status} /> },
+                  { key: 'code', header: 'Mã', render: (r) => <Link href={`/don-hang/${r.id}`} className="font-medium text-brand-700 hover:underline">{r.code}</Link> },
+                  { key: 'c', header: 'Khách', render: (r) => <span className="block max-w-32 truncate">{r.companyName || r.fullName}</span> },
+                  { key: 't', header: 'Tổng', render: (r) => <span className="tabular-nums">{formatVnd(r.total)}</span> },
+                  { key: 's', header: 'Trạng thái', render: (r) => <StatusBadge kind="order" status={r.status} /> },
                 ]}
               />
             </Card>
@@ -135,10 +135,10 @@ export default function DashboardPage() {
                 rowKey={(r) => r.id}
                 empty={<p className="px-5 py-8 text-center text-sm text-muted">Chưa có yêu cầu</p>}
                 columns={[
-                  { key: 'code', header: 'Mã', cell: (r) => <Link href={`/bao-gia/${r.id}`} className="font-medium text-brand-700 hover:underline">{r.code}</Link> },
-                  { key: 'c', header: 'Khách', cell: (r) => <span className="block max-w-32 truncate">{r.companyName || r.fullName}</span> },
-                  { key: 'd', header: 'Ngày', cell: (r) => formatDate(r.createdAt) },
-                  { key: 's', header: 'Trạng thái', cell: (r) => <StatusBadge kind="rfq" status={r.status} /> },
+                  { key: 'code', header: 'Mã', render: (r) => <Link href={`/bao-gia/${r.id}`} className="font-medium text-brand-700 hover:underline">{r.code}</Link> },
+                  { key: 'c', header: 'Khách', render: (r) => <span className="block max-w-32 truncate">{r.companyName || r.fullName}</span> },
+                  { key: 'd', header: 'Ngày', render: (r) => formatDate(r.createdAt) },
+                  { key: 's', header: 'Trạng thái', render: (r) => <StatusBadge kind="rfq" status={r.status} /> },
                 ]}
               />
             </Card>
