@@ -6,7 +6,7 @@ import { Img } from '@/components/ui/Img';
 import { Price } from './Price';
 import { StockBadge } from './StockBadge';
 
-export function ProductCard({ product, priority }: { product: ProductCardData; priority?: boolean }) {
+export function ProductCard({ product, priority }: Readonly<{ product: ProductCardData; priority?: boolean }>) {
   const t = useTranslations('product');
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-card border border-line bg-white transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lg hover:shadow-brand-900/5">
@@ -49,7 +49,7 @@ export function ProductCard({ product, priority }: { product: ProductCardData; p
   );
 }
 
-export function ProductGrid({ products, priorityCount = 0 }: { products: ProductCardData[]; priorityCount?: number }) {
+export function ProductGrid({ products, priorityCount = 0 }: Readonly<{ products: ProductCardData[]; priorityCount?: number }>) {
   return (
     <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
       {products.map((p, i) => (

@@ -9,7 +9,7 @@ import { LinkButton } from '@/components/ui/Button';
 
 export const metadata: Metadata = { title: 'Báo giá', robots: { index: false } };
 
-export default async function QuotePage({ params }: { params: Promise<{ token: string }> }) {
+export default async function QuotePage({ params }: Readonly<{ params: Promise<{ token: string }> }>) {
   const [{ token }, t, te] = await Promise.all([params, getTranslations('quote'), getTranslations('errors')]);
   const quote = await serverApi<PublicQuote>(`/store/quotes/${encodeURIComponent(token)}`, { revalidate: 0 });
   return (

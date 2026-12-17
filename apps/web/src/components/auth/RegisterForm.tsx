@@ -13,7 +13,7 @@ import { useAuth } from '@/providers/AuthProvider';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Field';
 
-export function RegisterForm({ next }: { next: string }) {
+export function RegisterForm({ next }: Readonly<{ next: string }>) {
   const t = useTranslations('auth');
   const router = useRouter();
   const { reload } = useAuth();
@@ -54,10 +54,10 @@ export function RegisterForm({ next }: { next: string }) {
 
   if (pending !== null) {
     return (
-      <div className="text-center" role="status">
+      <div className="text-center">
         <MailCheck className="mx-auto size-12 text-brand-600" aria-hidden />
         <h2 className="mt-3 font-semibold text-ink">{t('claimPendingTitle')}</h2>
-        <p className="mt-2 text-sm text-ink">{pending}</p>
+        <output className="mt-2 block text-sm text-ink">{pending}</output>
         <Link href="/dang-nhap" className="mt-5 inline-block text-sm font-medium text-brand-700 hover:underline">
           {t('goToLogin')}
         </Link>

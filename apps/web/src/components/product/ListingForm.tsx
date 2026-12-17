@@ -8,7 +8,7 @@ import { cn } from '@/lib/format';
  * GET form that navigates with the router (soft navigation, keeps scroll) and auto-submits when
  * selects/checkboxes/radios change. Works as a plain GET form without JS.
  */
-export function ListingForm({ action, children, className, id }: { action: string; children: React.ReactNode; className?: string; id?: string }) {
+export function ListingForm({ action, children, className, id }: Readonly<{ action: string; children: React.ReactNode; className?: string; id?: string }>) {
   const router = useRouter();
   const ref = useRef<HTMLFormElement>(null);
   const [pending, start] = useTransition();
@@ -20,7 +20,7 @@ export function ListingForm({ action, children, className, id }: { action: strin
     const qs = new URLSearchParams();
     const brands: string[] = [];
     for (const [k, v] of fd.entries()) {
-      const s = String(v).trim();
+      const s = typeof v === 'string' ? v.trim() : '';
       if (!s || k === 'page') continue;
       if (k === 'brand') brands.push(s);
       else qs.set(k, s);

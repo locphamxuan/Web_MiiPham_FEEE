@@ -10,7 +10,7 @@ import { LinkButton } from '@/components/ui/Button';
 export const metadata: Metadata = { title: 'Chi tiết đơn hàng', robots: { index: false } };
 
 /** Secret-link order page (link sent by email: /don-hang/<code>?t=<accessToken>). */
-export default async function OrderPage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+export default async function OrderPage({ params, searchParams }: Readonly<{ params: Promise<{ code: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }>) {
   const [{ code }, sp, t] = await Promise.all([params, searchParams, getTranslations('order')]);
   const token = typeof sp.t === 'string' ? sp.t : '';
   const order = token ? await serverApi<Order>(`/store/orders/${encodeURIComponent(code)}`, { query: { t: token }, revalidate: 0 }) : null;

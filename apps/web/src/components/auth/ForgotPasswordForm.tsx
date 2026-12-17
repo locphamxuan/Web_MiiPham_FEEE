@@ -31,7 +31,7 @@ export function ForgotPasswordForm() {
     }
   };
 
-  if (sent) return <p className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800" role="status">{t('forgotSent')}</p>;
+  if (sent) return <output className="block rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">{t('forgotSent')}</output>;
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
       <Input label={t('email')} type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={error} />

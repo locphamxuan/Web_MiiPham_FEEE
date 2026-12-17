@@ -9,8 +9,9 @@ import type { CategoryNode } from '@/lib/types';
 import { useAuth } from '@/providers/AuthProvider';
 import { cn } from '@/lib/format';
 
-export function MobileMenu({ categories, phone }: { categories: CategoryNode[]; phone?: string }) {
+export function MobileMenu({ categories, phone }: Readonly<{ categories: CategoryNode[]; phone?: string }>) {
   const t = useTranslations('header');
+  const tc = useTranslations('common');
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
   const pathname = usePathname();
@@ -41,8 +42,8 @@ export function MobileMenu({ categories, phone }: { categories: CategoryNode[]; 
         <Menu className="size-5" aria-hidden />
       </button>
       {open && (
-        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label={t('categories')}>
-          <div className="absolute inset-0 bg-ink/40 backdrop-blur-sm" onClick={() => setOpen(false)} />
+        <dialog open className="fixed inset-0 z-50 m-0 size-full max-h-none max-w-none border-0 bg-transparent p-0 md:hidden" aria-modal="true" aria-label={t('categories')}>
+          <button type="button" tabIndex={-1} aria-label={tc('close')} className="absolute inset-0 cursor-default bg-ink/40 backdrop-blur-sm" onClick={() => setOpen(false)} />
           <div className="absolute inset-y-0 left-0 flex w-[85%] max-w-sm flex-col overflow-y-auto bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <span className="font-semibold text-brand-800">{t('categories')}</span>
@@ -116,7 +117,7 @@ export function MobileMenu({ categories, phone }: { categories: CategoryNode[]; 
               </a>
             )}
           </div>
-        </div>
+        </dialog>
       )}
     </>
   );

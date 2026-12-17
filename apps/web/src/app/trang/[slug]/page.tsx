@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: page.seoTitle || page.title, description: page.seoDescription ?? undefined, alternates: { canonical: `/trang/${slug}` } };
 }
 
-export default async function StaticPage({ params }: Props) {
+export default async function StaticPage({ params }: Readonly<Props>) {
   const { slug } = await params;
   const [page, tc] = await Promise.all([getPage(slug), getTranslations('common')]);
   if (!page) notFound();

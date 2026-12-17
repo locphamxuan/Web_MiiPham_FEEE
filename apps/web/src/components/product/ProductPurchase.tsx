@@ -15,7 +15,7 @@ import { QuantityInput } from './QuantityInput';
 import { StockBadge } from './StockBadge';
 
 /** Variant selector + tier table + MOQ-enforced quantity + add to cart / request quote. Price shown is a preview only. */
-export function ProductPurchase({ product }: { product: ProductDetail }) {
+export function ProductPurchase({ product }: Readonly<{ product: ProductDetail }>) {
   const t = useTranslations('product');
   const tc = useTranslations('common');
   const router = useRouter();

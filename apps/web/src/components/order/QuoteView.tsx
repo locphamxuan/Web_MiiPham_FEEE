@@ -25,7 +25,7 @@ const acceptSchema = z.object({
   note: z.string().trim().max(1000).optional(),
 });
 
-export function QuoteView({ quote, token }: { quote: PublicQuote; token: string }) {
+export function QuoteView({ quote, token }: Readonly<{ quote: PublicQuote; token: string }>) {
   const t = useTranslations('quote');
   const to = useTranslations('order');
   const tc = useTranslations('common');

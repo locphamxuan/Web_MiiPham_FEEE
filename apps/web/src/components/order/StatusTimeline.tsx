@@ -6,7 +6,7 @@ import { formatDate, cn } from '@/lib/format';
 const FLOW: OrderStatus[] = ['PENDING_CONFIRMATION', 'CONFIRMED', 'PREPARING', 'SHIPPED', 'COMPLETED'];
 
 /** Order progress built from the public status + milestone timestamps (no internal history is exposed). */
-export function StatusTimeline({ order, cancelledLabel }: { order: Order; cancelledLabel: string }) {
+export function StatusTimeline({ order, cancelledLabel }: Readonly<{ order: Order; cancelledLabel: string }>) {
   const at: Partial<Record<OrderStatus, string | null>> = {
     PENDING_CONFIRMATION: order.createdAt,
     CONFIRMED: order.confirmedAt,

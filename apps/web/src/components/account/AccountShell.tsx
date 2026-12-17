@@ -11,7 +11,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { formatDate, cn } from '@/lib/format';
 
 /** Client-side guard: redirects to /dang-nhap when /store/auth/me is 401. */
-export function AccountShell({ children }: { children: React.ReactNode }) {
+export function AccountShell({ children }: Readonly<{ children: React.ReactNode }>) {
   const t = useTranslations('account');
   const tc = useTranslations('common');
   const { user, loading, logout } = useAuth();

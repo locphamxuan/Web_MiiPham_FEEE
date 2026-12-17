@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export default async function CategoryPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<SearchParams> }) {
+export default async function CategoryPage({ params, searchParams }: Readonly<{ params: Promise<{ slug: string }>; searchParams: Promise<SearchParams> }>) {
   const [{ slug }, sp, tc, tl] = await Promise.all([params, searchParams, getTranslations('common'), getTranslations('listing')]);
   const path = await load(slug);
   const cat = path?.at(-1);

@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/tin-tuc' },
 };
 
-export default async function NewsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+export default async function NewsPage({ searchParams }: Readonly<{ searchParams: Promise<Record<string, string | string[] | undefined>> }>) {
   const sp = await searchParams;
   const page = Math.max(1, Number(typeof sp.page === 'string' && /^\d+$/.test(sp.page) ? sp.page : 1));
   const [t, tc, data] = await Promise.all([getTranslations('cms'), getTranslations('common'), serverApi<Paginated<PostSummary>>('/store/posts', { query: { page } })]);

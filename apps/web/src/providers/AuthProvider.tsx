@@ -27,7 +27,7 @@ async function fetchMe(): Promise<Customer | null> {
   }
 }
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+export function AuthProvider({ children }: Readonly<{ children: React.ReactNode }>) {
   const [user, setUser] = useState<Customer | null>(null);
   const [loading, setLoading] = useState(true);
 

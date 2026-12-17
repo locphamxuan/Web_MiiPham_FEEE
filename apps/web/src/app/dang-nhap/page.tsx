@@ -7,9 +7,10 @@ import { safeNext } from '@/lib/safe-next';
 
 export const metadata: Metadata = { title: 'Đăng nhập', robots: { index: false } };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+export default async function LoginPage({ searchParams }: Readonly<{ searchParams: Promise<Record<string, string | string[] | undefined>> }>) {
   const [sp, t] = await Promise.all([searchParams, getTranslations('auth')]);
   const next = safeNext(sp.next);
+  const registerHref = next === '/tai-khoan' ? '/dang-ky' : '/dang-ky?next=' + encodeURIComponent(next);
   return (
     <AuthCard
       title={t('loginTitle')}
@@ -17,7 +18,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       footer={
         <>
           {t('noAccount')}{' '}
-          <Link href={`/dang-ky${next !== '/tai-khoan' ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-medium text-brand-700 hover:underline">
+          <Link href={registerHref} className="font-medium text-brand-700 hover:underline">
             {t('register')}
           </Link>
         </>
