@@ -1,7 +1,7 @@
 'use client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, ImagePlus, Trash2, Upload } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Permission } from '@b2b/shared';
 import { api, errorMessage } from '@/lib/api';
@@ -11,7 +11,7 @@ import type { MediaAsset, Paginated } from '@/lib/types';
 import { Button, ConfirmDialog, Dialog, EmptyState, Input, LoadingBlock, Pagination, Tabs } from './ui';
 
 /** Media library dialog: pick existing uploads, upload new images or paste an URL. */
-export function MediaPicker({ open, onClose, onSelect, multiple }: { open: boolean; onClose: () => void; onSelect: (urls: string[]) => void; multiple?: boolean }) {
+export function MediaPicker({ open, onClose, onSelect, multiple }: Readonly<{ open: boolean; onClose: () => void; onSelect: (urls: string[]) => void; multiple?: boolean }>) {
   const { can } = useAuth();
   const qc = useQueryClient();
   const [tab, setTab] = useState<'library' | 'url'>('library');
@@ -23,7 +23,11 @@ export function MediaPicker({ open, onClose, onSelect, multiple }: { open: boole
   const fileRef = useRef<HTMLInputElement>(null);
   const { data, isLoading } = useQuery({ queryKey: ['media', page], queryFn: () => api<Paginated<MediaAsset>>('/admin/media', { query: { page, pageSize: 24 } }), enabled: open });
 
-  const toggle = (u: string) => setPicked((p) => (p.includes(u) ? p.filter((x) => x !== u) : multiple ? [...p, u] : [u]));
+  const toggle = (u: string) =>
+    setPicked((p) => {
+      if (p.includes(u)) return p.filter((x) => x !== u);
+      return multiple ? [...p, u] : [u];
+    });
   const finish = (urls: string[]) => {
     onSelect(urls);
     setPicked([]);
@@ -68,6 +72,58 @@ export function MediaPicker({ open, onClose, onSelect, multiple }: { open: boole
     setToDelete(null);
   };
 
+
+  let content: ReactNode;
+  if (tab === 'url') {
+    content = (
+      <div className="space-y-3">
+        <Input placeholder="https://..." value={url} onChange={(e) => setUrl(e.target.value)} />
+        {/^https?:\/\/.+/.test(url) && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={url} alt="Xem trước" className="max-h-60 rounded-lg border border-line object-contain" />
+        )}
+      </div>
+    );
+  } else if (isLoading) content = <LoadingBlock />;
+  else if (data?.items.length) {
+    content = (
+      <>
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
+          {data.items.map((m) => {
+            const on = picked.includes(m.url);
+            return (
+              <div key={m.id} className="group relative">
+                <button
+                  type="button"
+                  onClick={() => toggle(m.url)}
+                  aria-pressed={on}
+                  className={cn('block aspect-square w-full overflow-hidden rounded-lg border-2 bg-surface', on ? 'border-brand-500 ring-2 ring-brand-200' : 'border-transparent hover:border-brand-200')}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={m.url} alt={m.alt ?? ''} loading="lazy" className="h-full w-full object-cover" />
+                </button>
+                {on && (
+                  <span className="pointer-events-none absolute top-1.5 left-1.5 grid h-5 w-5 place-items-center rounded-full bg-brand-600 text-white">
+                    <Check className="h-3 w-3" />
+                  </span>
+                )}
+                {can(Permission.MediaWrite) && (
+                  <button type="button" aria-label="Xoá ảnh" onClick={() => setToDelete(m)} className="absolute top-1.5 right-1.5 hidden rounded-md bg-white/90 p-1 text-red-600 shadow group-hover:block focus:block">
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                <p className="mt-1 truncate text-[10px] text-muted" title={m.alt ?? ''}>
+                  {m.width}×{m.height} · {Math.round(m.size / 1024)} KB
+                </p>
+              </div>
+            );
+          })}
+        </div>
+        <Pagination className="mt-3 border-0 px-0" page={data.page} totalPages={data.totalPages} total={data.total} onChange={setPage} />
+      </>
+    );
+  } else content = <EmptyState icon={<ImagePlus className="h-5 w-5" />} title="Thư viện trống" description="Tải ảnh đầu tiên lên để sử dụng." />;
+
   return (
     <Dialog
       open={open}
@@ -109,54 +165,7 @@ export function MediaPicker({ open, onClose, onSelect, multiple }: { open: boole
           </>
         )}
       </div>
-      {tab === 'url' ? (
-        <div className="space-y-3">
-          <Input placeholder="https://..." value={url} onChange={(e) => setUrl(e.target.value)} />
-          {/^https?:\/\/.+/.test(url) && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={url} alt="Xem trước" className="max-h-60 rounded-lg border border-line object-contain" />
-          )}
-        </div>
-      ) : isLoading ? (
-        <LoadingBlock />
-      ) : !data?.items.length ? (
-        <EmptyState icon={<ImagePlus className="h-5 w-5" />} title="Thư viện trống" description="Tải ảnh đầu tiên lên để sử dụng." />
-      ) : (
-        <>
-          <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
-            {data.items.map((m) => {
-              const on = picked.includes(m.url);
-              return (
-                <div key={m.id} className="group relative">
-                  <button
-                    type="button"
-                    onClick={() => toggle(m.url)}
-                    aria-pressed={on}
-                    className={cn('block aspect-square w-full overflow-hidden rounded-lg border-2 bg-surface', on ? 'border-brand-500 ring-2 ring-brand-200' : 'border-transparent hover:border-brand-200')}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={m.url} alt={m.alt ?? ''} loading="lazy" className="h-full w-full object-cover" />
-                  </button>
-                  {on && (
-                    <span className="pointer-events-none absolute top-1.5 left-1.5 grid h-5 w-5 place-items-center rounded-full bg-brand-600 text-white">
-                      <Check className="h-3 w-3" />
-                    </span>
-                  )}
-                  {can(Permission.MediaWrite) && (
-                    <button type="button" aria-label="Xoá ảnh" onClick={() => setToDelete(m)} className="absolute top-1.5 right-1.5 hidden rounded-md bg-white/90 p-1 text-red-600 shadow group-hover:block focus:block">
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                  <p className="mt-1 truncate text-[10px] text-muted" title={m.alt ?? ''}>
-                    {m.width}×{m.height} · {Math.round(m.size / 1024)} KB
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-          <Pagination className="mt-3 border-0 px-0" page={data.page} totalPages={data.totalPages} total={data.total} onChange={setPage} />
-        </>
-      )}
+      {content}
       <ConfirmDialog
         open={!!toDelete}
         onClose={() => setToDelete(null)}
@@ -171,7 +180,7 @@ export function MediaPicker({ open, onClose, onSelect, multiple }: { open: boole
 }
 
 /** Single image field with preview + picker. */
-export function ImageField({ value, onChange }: { value: string | null | undefined; onChange: (url: string | null) => void }) {
+export function ImageField({ value, onChange }: Readonly<{ value: string | null | undefined; onChange: (url: string | null) => void }>) {
   const [open, setOpen] = useState(false);
   return (
     <div className="flex items-center gap-3">

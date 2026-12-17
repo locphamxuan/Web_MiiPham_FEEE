@@ -4,7 +4,9 @@ import { statusLabel } from './ui';
 
 type Kind = Parameters<typeof statusLabel>[0];
 
-export function StatusTimeline({ history, kind, actorName }: { history: StatusHistory[]; kind: Kind; actorName?: (id: string | null, type: string) => string | undefined }) {
+const ACTOR_LABEL: Partial<Record<string, string>> = { STAFF: 'Nhân viên', CUSTOMER: 'Khách hàng' };
+
+export function StatusTimeline({ history, kind, actorName }: Readonly<{ history: StatusHistory[]; kind: Kind; actorName?: (id: string | null, type: string) => string | undefined }>) {
   if (!history.length) return <p className="text-sm text-muted">Chưa có lịch sử trạng thái.</p>;
   return (
     <ol className="relative space-y-4 border-l border-brand-100 pl-5">
@@ -16,7 +18,7 @@ export function StatusTimeline({ history, kind, actorName }: { history: StatusHi
             {statusLabel(kind, h.toStatus)}
           </p>
           <p className="text-xs text-muted">
-            {formatDate(h.createdAt, true)} · {actorName?.(h.actorId, h.actorType) ?? (h.actorType === 'STAFF' ? 'Nhân viên' : h.actorType === 'CUSTOMER' ? 'Khách hàng' : 'Hệ thống')}
+            {formatDate(h.createdAt, true)} · {actorName?.(h.actorId, h.actorType) ?? ACTOR_LABEL[h.actorType] ?? 'Hệ thống'}
           </p>
           {h.note && <p className="mt-0.5 text-xs text-ink/80">{h.note}</p>}
         </li>

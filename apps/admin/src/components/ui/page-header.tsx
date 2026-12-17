@@ -7,13 +7,13 @@ export function PageHeader({
   actions,
   back,
   badge,
-}: {
+}: Readonly<{
   title: React.ReactNode;
   description?: React.ReactNode;
   actions?: React.ReactNode;
   back?: string;
   badge?: React.ReactNode;
-}) {
+}>) {
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">

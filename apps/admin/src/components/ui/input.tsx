@@ -34,12 +34,12 @@ export function Switch({
   onChange,
   label,
   disabled,
-}: {
+}: Readonly<{
   checked: boolean;
   onChange: (v: boolean) => void;
   label?: string;
   disabled?: boolean;
-}) {
+}>) {
   return (
     <button
       type="button"
@@ -58,6 +58,12 @@ export function Switch({
   );
 }
 
+function FieldMessage({ error, hint }: Readonly<{ error?: string; hint?: React.ReactNode }>) {
+  if (error) return <p className="text-xs text-red-600">{error}</p>;
+  if (hint) return <p className="text-xs text-muted">{hint}</p>;
+  return null;
+}
+
 export function Field({
   label,
   error,
@@ -66,7 +72,7 @@ export function Field({
   className,
   children,
   htmlFor,
-}: {
+}: Readonly<{
   label?: React.ReactNode;
   error?: string;
   hint?: React.ReactNode;
@@ -74,7 +80,7 @@ export function Field({
   className?: string;
   children: React.ReactNode;
   htmlFor?: string;
-}) {
+}>) {
   return (
     <div className={cn('space-y-1', className)}>
       {label && (
@@ -84,7 +90,7 @@ export function Field({
         </label>
       )}
       {children}
-      {error ? <p className="text-xs text-red-600">{error}</p> : hint ? <p className="text-xs text-muted">{hint}</p> : null}
+      <FieldMessage error={error} hint={hint} />
     </div>
   );
 }
@@ -95,12 +101,12 @@ export function TagInput({
   onChange,
   placeholder = 'Nhập rồi nhấn Enter',
   prefix,
-}: {
+}: Readonly<{
   value: string[];
   onChange: (v: string[]) => void;
   placeholder?: string;
   prefix?: string;
-}) {
+}>) {
   const add = (raw: string) => {
     const items = raw
       .split(/[,\n]/)

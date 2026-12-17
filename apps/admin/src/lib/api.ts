@@ -12,13 +12,19 @@ export class ApiError extends Error {
 
 type Options = Omit<RequestInit, 'body'> & { body?: unknown; query?: Record<string, unknown> };
 
+function toParam(v: unknown): string {
+  if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean' || typeof v === 'bigint') return String(v);
+  if (v instanceof Date) return v.toISOString();
+  return JSON.stringify(v);
+}
+
 export function buildQuery(query?: Record<string, unknown>) {
   if (!query) return '';
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(query)) {
     if (v === undefined || v === null || v === '') continue;
-    if (Array.isArray(v)) v.forEach((x) => qs.append(k, String(x)));
-    else qs.set(k, String(v));
+    if (Array.isArray(v)) v.forEach((x) => qs.append(k, toParam(x)));
+    else qs.set(k, toParam(v));
   }
   const s = qs.toString();
   return s ? `?${s}` : '';
@@ -38,6 +44,11 @@ async function refreshSession(): Promise<boolean> {
 
 const NO_REFRESH = /^\/admin\/auth\/(login|refresh|logout)/;
 
+function encodeBody(body: unknown, isForm: boolean): BodyInit | undefined {
+  if (body === undefined) return undefined;
+  return isForm ? (body as FormData) : JSON.stringify(body);
+}
+
 async function request(path: string, opts: Options, retry: boolean): Promise<Response> {
   const { body, query, headers, ...rest } = opts;
   const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
@@ -45,7 +56,7 @@ async function request(path: string, opts: Options, retry: boolean): Promise<Res
     credentials: 'include',
     ...rest,
     headers: { ...(body !== undefined && !isForm ? { 'Content-Type': 'application/json' } : {}), ...headers },
-    body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
+    body: encodeBody(body, isForm),
   });
   if (res.status === 401 && !NO_REFRESH.test(path)) {
     if (retry && (await refreshSession())) return request(path, opts, false);
@@ -87,7 +98,8 @@ export function errorMessage(e: unknown): string {
     const d = e.details;
     if (Array.isArray(d) && d.length && typeof d[0] === 'object' && d[0] && 'message' in d[0]) {
       const first = d[0] as { path?: string; message: string };
-      return `${e.message}: ${first.path ? `${first.path} – ` : ''}${first.message}`;
+      const where = first.path ? `${first.path} – ` : '';
+      return `${e.message}: ${where}${first.message}`;
     }
     return e.message;
   }

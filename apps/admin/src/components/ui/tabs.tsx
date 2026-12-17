@@ -1,7 +1,7 @@
 'use client';
 import { cn } from '@/lib/format';
 
-export function Tabs<T extends string>({ value, onChange, items, className }: { value: T; onChange: (v: T) => void; items: { value: T; label: React.ReactNode; count?: number }[]; className?: string }) {
+export function Tabs<T extends string>({ value, onChange, items, className }: Readonly<{ value: T; onChange: (v: T) => void; items: { value: T; label: React.ReactNode; count?: number }[]; className?: string }>) {
   return (
     <div role="tablist" className={cn('flex gap-1 overflow-x-auto', className)}>
       {items.map((it) => (

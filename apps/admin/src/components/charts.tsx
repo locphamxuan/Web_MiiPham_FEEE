@@ -17,9 +17,14 @@ export function fillSeries(series: { day: string; orders: number; revenue: numbe
   return out;
 }
 
-const compact = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} tỷ` : n >= 1e6 ? `${(n / 1e6).toFixed(1)} tr` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
+function compact(n: number) {
+  if (n >= 1e9) return `${(n / 1e9).toFixed(1)} tỷ`;
+  if (n >= 1e6) return `${(n / 1e6).toFixed(1)} tr`;
+  if (n >= 1e3) return `${Math.round(n / 1e3)}k`;
+  return String(n);
+}
 
-export function RevenueChart({ data, height = 260 }: { data: { label: string; revenue: number; orders: number }[]; height?: number }) {
+export function RevenueChart({ data, height = 260 }: Readonly<{ data: { label: string; revenue: number; orders: number }[]; height?: number }>) {
   return (
     <ResponsiveContainer width="100%" height={height}>
       <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
@@ -42,7 +47,7 @@ export function RevenueChart({ data, height = 260 }: { data: { label: string; re
   );
 }
 
-export function OrdersBarChart({ data, height = 200 }: { data: { label: string; orders: number }[]; height?: number }) {
+export function OrdersBarChart({ data, height = 200 }: Readonly<{ data: { label: string; orders: number }[]; height?: number }>) {
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>

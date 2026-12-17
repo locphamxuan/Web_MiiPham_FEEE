@@ -5,10 +5,18 @@ import { cn } from '@/lib/format';
 import { MediaPicker } from './media-picker';
 
 /**
+ * Runs a contentEditable editing command. `execCommand` is the only browser API that edits a
+ * contentEditable region while keeping the native undo stack, so it is kept behind this helper.
+ */
+function runEditingCommand(command: string, value?: string) {
+  document.execCommand(command, false, value);
+}
+
+/**
  * Lightweight WYSIWYG editor (contentEditable + execCommand) with an HTML source mode.
  * The API sanitises HTML server-side, so the editor only needs to produce reasonable markup.
  */
-export function RichTextEditor({ value, onChange, minHeight = 220, placeholder }: { value: string; onChange: (html: string) => void; minHeight?: number; placeholder?: string }) {
+export function RichTextEditor({ value, onChange, minHeight = 220, placeholder }: Readonly<{ value: string; onChange: (html: string) => void; minHeight?: number; placeholder?: string }>) {
   const ref = useRef<HTMLDivElement>(null);
   const last = useRef<string>('');
   const [source, setSource] = useState(false);
@@ -32,13 +40,13 @@ export function RichTextEditor({ value, onChange, minHeight = 220, placeholder }
 
   const exec = (cmd: string, arg?: string) => {
     ref.current?.focus();
-    document.execCommand(cmd, false, arg);
+    runEditingCommand(cmd, arg);
     emit();
   };
 
   const saveSelection = () => {
     const sel = window.getSelection();
-    if (sel && sel.rangeCount && ref.current?.contains(sel.anchorNode)) saved.current = sel.getRangeAt(0);
+    if (sel?.rangeCount && ref.current?.contains(sel.anchorNode)) saved.current = sel.getRangeAt(0);
   };
   const restoreSelection = () => {
     const sel = window.getSelection();
@@ -119,8 +127,6 @@ export function RichTextEditor({ value, onChange, minHeight = 220, placeholder }
           ref={ref}
           contentEditable
           suppressContentEditableWarning
-          role="textbox"
-          aria-multiline="true"
           data-placeholder={placeholder ?? 'Nhập nội dung...'}
           onInput={emit}
           onBlur={() => {
@@ -137,7 +143,7 @@ export function RichTextEditor({ value, onChange, minHeight = 220, placeholder }
         onSelect={(urls) => {
           ref.current?.focus();
           restoreSelection();
-          urls.forEach((u) => document.execCommand('insertHTML', false, `<img src="${u.replace(/"/g, '&quot;')}" alt="" />`));
+          for (const u of urls) runEditingCommand('insertHTML', `<img src="${u.replaceAll('"', '&quot;')}" alt="" />`);
           emit();
         }}
         multiple
