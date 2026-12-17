@@ -4,7 +4,7 @@ import { cn } from '@/lib/format';
 export function EmptyState({ title = 'Chưa có dữ liệu', description, action, icon, className }: { title?: string; description?: React.ReactNode; action?: React.ReactNode; icon?: React.ReactNode; className?: string }) {
   return (
     <div className={cn('flex flex-col items-center justify-center px-6 py-12 text-center', className)}>
-      <div className="mb-3 grid h-11 w-11 place-items-center rounded-full bg-brand-50 text-brand-400">{icon ?? <Inbox className="h-5 w-5" />}</div>
+      <div className="mb-3 text-stone-400 [&_svg]:h-7 [&_svg]:w-7 [&_svg]:stroke-[1.5]" aria-hidden>{icon ?? <Inbox />}</div>
       <p className="text-sm font-medium">{title}</p>
       {description && <p className="mt-1 max-w-sm text-xs text-muted">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
@@ -25,7 +25,7 @@ export function LoadingBlock({ className }: { className?: string }) {
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn('animate-pulse rounded-md bg-brand-50', className)} />;
+  return <div className={cn('animate-pulse rounded-md bg-stone-100', className)} />;
 }
 
 export function Alert({ tone = 'info', title, children, className }: { tone?: 'info' | 'warning' | 'error' | 'success'; title?: React.ReactNode; children?: React.ReactNode; className?: string }) {

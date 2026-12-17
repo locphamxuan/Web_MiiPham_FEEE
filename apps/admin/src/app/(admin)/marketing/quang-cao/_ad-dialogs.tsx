@@ -1,6 +1,6 @@
 'use client';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Sparkles } from 'lucide-react';
+import { PenLine } from 'lucide-react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import { AD_OBJECTIVE_LABEL, AdObjective } from '@b2b/shared';
@@ -51,7 +51,7 @@ export function GenerateAdDialog({ onClose, onDone }: { onClose: () => void; onD
       size="lg"
       title={
         <span className="inline-flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-brand-500" /> Tạo đề xuất quảng cáo bằng AI
+          <PenLine className="h-4 w-4 text-brand-600" aria-hidden /> Tạo đề xuất quảng cáo bằng AI
         </span>
       }
       description="AI viết nội dung, gợi ý đối tượng và ngân sách (không vượt mức bạn nhập). Không có gì được gửi lên Meta cho đến khi người có quyền duyệt và bấm “Chạy quảng cáo”."

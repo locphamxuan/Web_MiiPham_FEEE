@@ -97,7 +97,7 @@ export function ProductPurchase({ product }: { product: ProductDetail }) {
         <span className="rounded-md bg-brand-50 px-2 py-0.5 font-medium text-brand-700">{t('moqLong', { moq: variant.moq, unit: variant.unit })}</span>
       </div>
 
-      <div className="rounded-2xl bg-gradient-to-br from-brand-50 to-white p-5 ring-1 ring-line">
+      <div className="rounded-2xl bg-brand-50/60 p-5 ring-1 ring-line">
         <p className="text-xs text-muted">{t('unitPrice')}</p>
         <p className="mt-1 text-3xl font-bold text-brand-700">
           {unitPrice == null ? tc('contactPrice') : formatVnd(unitPrice)}

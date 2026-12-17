@@ -34,7 +34,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
             {posts.map((p) => (
               <li key={p.slug}>
                 <article className="group relative h-full overflow-hidden rounded-card border border-line bg-white transition hover:shadow-lg hover:shadow-brand-900/5">
-                  <div className="relative aspect-[16/9] bg-gradient-to-br from-brand-100 to-brand-50">
+                  <div className="relative aspect-[16/9] bg-brand-50">
                     {p.coverUrl && <Img src={p.coverUrl} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />}
                   </div>
                   <div className="p-5">

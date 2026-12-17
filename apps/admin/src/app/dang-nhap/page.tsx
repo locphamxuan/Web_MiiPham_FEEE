@@ -1,7 +1,8 @@
 'use client';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { Lock, Mail, Sparkles } from 'lucide-react';
+import { Lock, Mail } from 'lucide-react';
+import { XqMark } from '@/components/xq-mark';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -29,14 +30,12 @@ export default function LoginPage() {
   });
 
   return (
-    <main className="grid min-h-screen place-items-center bg-gradient-to-br from-brand-50 via-surface to-white p-4">
+    <main className="grid min-h-screen place-items-center bg-surface p-4">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center text-center">
-          <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-brand-400 to-brand-700 text-white shadow-md">
-            <Sparkles className="h-6 w-6" />
-          </span>
+          <XqMark className="h-12 w-12 text-brand-700" />
           <h1 className="mt-3 text-xl font-semibold">Đăng nhập quản trị</h1>
-          <p className="text-sm text-muted">Dành cho nhân viên Rosé B2B</p>
+          <p className="text-sm text-muted">Dành cho nhân viên Công ty XQ</p>
         </div>
         <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-card border border-line bg-white p-6 shadow-sm">
           {error && <Alert tone="error">{error}</Alert>}

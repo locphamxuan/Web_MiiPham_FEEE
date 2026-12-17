@@ -1,9 +1,10 @@
 'use client';
-import { ChevronDown, KeyRound, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Sparkles, X } from 'lucide-react';
+import { ChevronDown, KeyRound, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ChangePasswordDialog } from '@/components/change-password-dialog';
+import { XqMark } from '@/components/xq-mark';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/format';
 import { NAV, ROLE_LABEL } from '@/lib/nav';
@@ -56,12 +57,10 @@ function Sidebar({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
 function Brand({ collapsed }: { collapsed: boolean }) {
   return (
     <Link href="/" className={cn('flex h-14 items-center gap-2 border-b border-line px-4', collapsed && 'justify-center px-0')}>
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-brand-400 to-brand-700 text-white shadow-sm">
-        <Sparkles className="h-4 w-4" />
-      </span>
+      <XqMark className="h-8 w-8 text-brand-700" />
       {!collapsed && (
         <span className="leading-tight">
-          <span className="block text-sm font-semibold">Rosé B2B</span>
+          <span className="block text-sm font-semibold" translate="no">Công ty XQ</span>
           <span className="block text-[10px] text-muted">Quản trị nội bộ</span>
         </span>
       )}

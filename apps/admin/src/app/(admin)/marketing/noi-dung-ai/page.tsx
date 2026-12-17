@@ -1,6 +1,6 @@
 'use client';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Bot } from 'lucide-react';
+import { ScrollText } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Permission } from '@b2b/shared';
@@ -38,7 +38,7 @@ export default function AiGenerationsPage() {
           loading={isLoading}
           rowKey={(g) => g.id}
           onRowClick={setOpen}
-          empty={<EmptyState icon={<Bot className="h-5 w-5" />} title="Chưa có nội dung AI nào" />}
+          empty={<EmptyState icon={<ScrollText className="h-5 w-5" />} title="Chưa có nội dung AI nào" />}
           columns={[
             { key: 't', header: 'Thời gian', cell: (g) => <span className="text-xs">{formatDate(g.createdAt, true)}</span> },
             { key: 'k', header: 'Loại', cell: (g) => <Badge tone={KIND[g.kind].tone}>{KIND[g.kind].label}</Badge> },

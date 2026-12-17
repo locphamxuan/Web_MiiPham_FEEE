@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Phone } from 'lucide-react';
 import { serverApi } from '@/lib/server-api';
+import { CONTACT, formatPhone } from '@/lib/contact';
 import type { CategoryNode, StoreSettings } from '@/lib/types';
 import { SearchBox } from './SearchBox';
 import { CartButton } from './CartButton';
@@ -31,6 +32,9 @@ export async function Header() {
                 {t('hotline', { phone })}
               </a>
             )}
+            <a href={CONTACT.zaloUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+              Zalo <span className="tabular-nums">{formatPhone(CONTACT.zaloPhone)}</span>
+            </a>
             <Link href="/tra-cuu-don-hang" className="hover:text-white">
               {t('orderLookup')}
             </Link>

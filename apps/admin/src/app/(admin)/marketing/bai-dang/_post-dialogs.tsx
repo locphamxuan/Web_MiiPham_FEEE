@@ -1,7 +1,7 @@
 'use client';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
-import { ExternalLink, Send, Sparkles } from 'lucide-react';
+import { ExternalLink, Send, PenLine } from 'lucide-react';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -69,7 +69,7 @@ export function GenerateDialog({ onClose, onDone }: { onClose: () => void; onDon
       size="lg"
       title={
         <span className="inline-flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-brand-500" /> Tạo bài đăng bằng AI
+          <PenLine className="h-4 w-4 text-brand-600" aria-hidden /> Tạo bài đăng bằng AI
         </span>
       }
       description="AI chỉ dùng dữ liệu sản phẩm đã công khai và công dụng đã xác nhận. Bài tạo ra ở trạng thái “AI đã tạo” và cần được duyệt."

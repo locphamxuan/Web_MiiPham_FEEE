@@ -1,5 +1,5 @@
 'use client';
-import { Sparkles } from 'lucide-react';
+import { PenLine } from 'lucide-react';
 import { useState } from 'react';
 import { Permission } from '@b2b/shared';
 import { Alert, Button, Dialog, Field, Textarea } from '@/components/ui';
@@ -26,7 +26,7 @@ export function AiCopyDialog({ productId, open, onClose, onApply }: { productId:
       size="lg"
       title={
         <span className="inline-flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-brand-500" /> AI viết mô tả sản phẩm
+          <PenLine className="h-4 w-4 text-brand-600" aria-hidden /> AI viết mô tả sản phẩm
         </span>
       }
       description="AI chỉ dùng dữ liệu sản phẩm và các công dụng đã xác nhận. Nội dung là bản nháp – hãy kiểm tra trước khi áp dụng."

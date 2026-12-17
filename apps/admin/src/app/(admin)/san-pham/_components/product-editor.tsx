@@ -1,7 +1,7 @@
 'use client';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ArrowRight, CheckCircle2, Circle, ExternalLink, ImagePlus, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Circle, ExternalLink, ImagePlus, Pencil, Plus, PenLine, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
@@ -206,7 +206,7 @@ function ProductFormView({ product }: { product?: Product }) {
             )}
             {product && can(Permission.MarketingWrite) && (
               <Button variant="secondary" onClick={() => setAiOpen(true)}>
-                <Sparkles className="h-4 w-4" /> AI viết mô tả
+                <PenLine className="h-4 w-4" /> AI viết mô tả
               </Button>
             )}
             {canWrite && (
