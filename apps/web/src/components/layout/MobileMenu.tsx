@@ -29,7 +29,7 @@ export function MobileMenu({ categories, phone }: Readonly<{ categories: Categor
     };
   }, [open]);
 
-  const link = 'block rounded-xl px-3 py-2.5 text-sm font-medium text-ink hover:bg-brand-50';
+  const link = 'block rounded-xl px-3 py-2.5 text-sm font-medium text-ink hover:bg-brand-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-400';
   return (
     <>
       <button
@@ -44,10 +44,10 @@ export function MobileMenu({ categories, phone }: Readonly<{ categories: Categor
       {open && (
         <dialog open className="fixed inset-0 z-50 m-0 size-full max-h-none max-w-none border-0 bg-transparent p-0 md:hidden" aria-modal="true" aria-label={t('categories')}>
           <button type="button" tabIndex={-1} aria-label={tc('close')} className="absolute inset-0 cursor-default bg-ink/40 backdrop-blur-sm" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-[85%] max-w-sm flex-col overflow-y-auto bg-white shadow-2xl">
+          <div className="absolute inset-y-0 left-0 flex w-[85%] max-w-sm flex-col overflow-y-auto overscroll-contain bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <span className="font-semibold text-brand-800">{t('categories')}</span>
-              <button type="button" onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-full hover:bg-brand-50" aria-label={t('closeMenu')}>
+              <button type="button" onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-full hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-400" aria-label={t('closeMenu')}>
                 <X className="size-5" aria-hidden />
               </button>
             </div>
@@ -64,7 +64,7 @@ export function MobileMenu({ categories, phone }: Readonly<{ categories: Categor
                     {c.children.length > 0 && (
                       <button
                         type="button"
-                        className="grid size-10 place-items-center rounded-full hover:bg-brand-50"
+                        className="grid size-10 place-items-center rounded-full hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-400"
                         aria-expanded={expanded === c.slug}
                         aria-label={c.name}
                         onClick={() => setExpanded((e) => (e === c.slug ? null : c.slug))}

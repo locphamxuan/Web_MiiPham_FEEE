@@ -76,7 +76,7 @@ export function ProductPurchase({ product }: Readonly<{ product: ProductDetail }
               <label
                 key={v.id}
                 className={cn(
-                  'cursor-pointer rounded-xl border px-4 py-2 text-sm transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-400',
+                  'cursor-pointer rounded-xl border px-4 py-2 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-400',
                   v.id === variant.id ? 'border-brand-500 bg-brand-50 font-medium text-brand-800' : 'border-line bg-white hover:border-brand-300',
                   v.stockStatus === 'OUT_OF_STOCK' && 'opacity-60',
                 )}
@@ -99,7 +99,7 @@ export function ProductPurchase({ product }: Readonly<{ product: ProductDetail }
 
       <div className="rounded-2xl bg-brand-50/60 p-5 ring-1 ring-line">
         <p className="text-xs text-muted">{t('unitPrice')}</p>
-        <p className="mt-1 text-3xl font-bold text-brand-700">
+        <p className="mt-1 text-3xl font-bold tabular-nums text-brand-700">
           {unitPrice == null ? tc('contactPrice') : formatVnd(unitPrice)}
           {unitPrice != null && <span className="ml-1 text-sm font-normal text-muted">{t('perUnit', { unit: variant.unit })}</span>}
         </p>
@@ -107,7 +107,7 @@ export function ProductPurchase({ product }: Readonly<{ product: ProductDetail }
         {variant.basePrice != null && tiers.length > 1 && (
           <div className="mt-4">
             <h2 className="mb-2 text-sm font-semibold text-ink">{t('tierTable')}</h2>
-            <table className="w-full overflow-hidden rounded-xl text-sm">
+            <table className="w-full overflow-hidden rounded-xl text-sm tabular-nums">
               <thead>
                 <tr className="bg-brand-100/60 text-left text-xs uppercase tracking-wide text-brand-800">
                   <th scope="col" className="px-3 py-2 font-semibold">
@@ -139,7 +139,7 @@ export function ProductPurchase({ product }: Readonly<{ product: ProductDetail }
           <QuantityInput id="qty" value={qty} onChange={setQty} min={variant.moq} invalid={belowMoq} />
           {unitPrice != null && !belowMoq && (
             <p className="text-sm text-muted">
-              {t('lineTotal')}: <span className="font-semibold text-ink">{formatVnd(unitPrice * qty)}</span>
+              {t('lineTotal')}: <span className="font-semibold tabular-nums text-ink">{formatVnd(unitPrice * qty)}</span>
             </p>
           )}
         </div>

@@ -42,7 +42,7 @@ export function AccountMenu() {
     );
   }
 
-  const item = 'flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink hover:bg-brand-50 hover:text-brand-700 focus-visible:bg-brand-50 focus-visible:outline-none';
+  const item = 'flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink hover:bg-brand-50 hover:text-brand-700 focus-visible:bg-brand-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-400';
   return (
     <div className="relative" ref={ref}>
       <button

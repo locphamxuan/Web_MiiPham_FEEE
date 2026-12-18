@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { ImageOff } from 'lucide-react';
+import { ImageOff, Star } from 'lucide-react';
 import type { ProductCard as ProductCardData } from '@/lib/types';
 import { Img } from '@/components/ui/Img';
 import { Price } from './Price';
@@ -9,7 +9,7 @@ import { StockBadge } from './StockBadge';
 export function ProductCard({ product, priority }: Readonly<{ product: ProductCardData; priority?: boolean }>) {
   const t = useTranslations('product');
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-card border border-line bg-white transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lg hover:shadow-brand-900/5">
+    <article className="group relative flex flex-col overflow-hidden rounded-card border border-line bg-white transition-[translate,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-900/[0.07] motion-reduce:hover:translate-y-0">
       <div className="relative aspect-square overflow-hidden bg-brand-50">
         {product.image ? (
           <Img
@@ -18,7 +18,7 @@ export function ProductCard({ product, priority }: Readonly<{ product: ProductCa
             fill
             priority={priority}
             sizes="(min-width: 1280px) 280px, (min-width: 768px) 30vw, 50vw"
-            className="object-cover transition duration-500 group-hover:scale-105"
+            className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:group-hover:scale-100"
           />
         ) : (
           <div className="grid size-full place-items-center text-brand-300">
@@ -28,11 +28,17 @@ export function ProductCard({ product, priority }: Readonly<{ product: ProductCa
         )}
         <div className="absolute left-2 top-2 flex flex-col gap-1">
           <StockBadge status={product.stockStatus} className="bg-white/90 backdrop-blur" />
+          {product.isFeatured && (
+            <span className="inline-flex w-fit items-center gap-1 rounded-full bg-brand-800 px-2 py-0.5 text-[11px] font-semibold text-white">
+              <Star className="size-3 fill-gold-400 text-gold-400" aria-hidden />
+              {t('featured')}
+            </span>
+          )}
         </div>
       </div>
       <div className="flex flex-1 flex-col p-3.5 sm:p-4">
         {product.brand && <p className="mb-1 truncate text-[11px] font-medium uppercase tracking-wider text-brand-500">{product.brand.name}</p>}
-        <h3 className="line-clamp-2 min-h-10 text-sm font-medium leading-5 text-ink">
+        <h3 className="line-clamp-2 min-h-10 text-sm font-medium leading-5 text-ink transition-colors group-hover:text-brand-700">
           <Link href={`/san-pham/${product.slug}`} className="after:absolute after:inset-0 focus-visible:outline-none after:focus-visible:rounded-card after:focus-visible:ring-2 after:focus-visible:ring-brand-400">
             {product.name}
           </Link>

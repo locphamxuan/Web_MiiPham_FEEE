@@ -6,6 +6,7 @@ import { FacebookIcon, ZaloIcon } from '@/components/brand/SocialIcons';
 import { serverApi } from '@/lib/server-api';
 import type { StoreSettings } from '@/lib/types';
 import { POLICY_PAGES } from '@/lib/site';
+import { XqMark } from '@b2b/ui';
 
 export async function Footer() {
   const [t, th, tc, settings] = await Promise.all([
@@ -25,10 +26,13 @@ export async function Footer() {
   const link = 'text-sm text-brand-100/80 hover:text-white';
 
   return (
-    <footer className="mt-20 bg-brand-900 text-brand-50">
+    <footer className="mt-20 border-t-4 border-gold-400 bg-brand-950 text-brand-50">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
         <div>
-          <p className="text-lg font-bold text-white">{name}</p>
+          <p className="flex items-center gap-2.5 text-lg font-bold text-white">
+            <XqMark className="size-9 text-brand-600" />
+            <span translate="no">{name}</span>
+          </p>
           <p className="mt-3 text-sm leading-relaxed text-brand-100/80">{t('about')}</p>
           {socials.length > 0 && (
             <div className="mt-5">
