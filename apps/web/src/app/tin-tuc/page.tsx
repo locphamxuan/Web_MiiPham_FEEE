@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Newspaper } from 'lucide-react';
 import { serverApi } from '@/lib/server-api';
@@ -7,8 +6,7 @@ import type { Paginated, PostSummary } from '@/lib/types';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Pagination } from '@/components/ui/Pagination';
-import { Img } from '@/components/ui/Img';
-import { formatDate } from '@/lib/format';
+import { PostCard } from '@/components/post/PostCard';
 
 export const metadata: Metadata = {
   title: 'Tin tức',
@@ -33,21 +31,7 @@ export default async function NewsPage({ searchParams }: Readonly<{ searchParams
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {posts.map((p) => (
               <li key={p.slug}>
-                <article className="group relative h-full overflow-hidden rounded-card border border-line bg-white transition hover:shadow-lg hover:shadow-brand-900/5">
-                  <div className="relative aspect-[16/9] bg-brand-50">
-                    {p.coverUrl && <Img src={p.coverUrl} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />}
-                  </div>
-                  <div className="p-5">
-                    <p className="text-xs text-muted">{t('publishedAt', { date: formatDate(p.publishedAt) })}</p>
-                    <h2 className="mt-1 line-clamp-2 text-lg font-semibold text-ink group-hover:text-brand-700">
-                      <Link href={`/tin-tuc/${p.slug}`} className="after:absolute after:inset-0">
-                        {p.title}
-                      </Link>
-                    </h2>
-                    {p.excerpt && <p className="mt-2 line-clamp-3 text-sm text-muted">{p.excerpt}</p>}
-                    <span className="mt-3 inline-block text-sm font-medium text-brand-700">{t('readMore')} →</span>
-                  </div>
-                </article>
+                <PostCard post={p} as="h2" readMore={t('readMore')} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
               </li>
             ))}
           </ul>

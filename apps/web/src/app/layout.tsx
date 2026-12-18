@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   openGraph: { type: 'website', locale: 'vi_VN', siteName: 'Công ty XQ' },
 };
 
-export const viewport: Viewport = { themeColor: '#d6275f' };
+export const viewport: Viewport = { themeColor: '#ffffff' };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const t = await getTranslations('common');

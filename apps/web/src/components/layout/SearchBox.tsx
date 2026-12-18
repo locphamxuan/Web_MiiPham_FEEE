@@ -34,6 +34,9 @@ function SearchForm() {
         onChange={(e) => setQ(e.target.value)}
         placeholder={t('searchPlaceholder')}
         maxLength={100}
+        autoComplete="off"
+        spellCheck={false}
+        enterKeyHint="search"
         className="h-11 w-full rounded-full border border-line bg-brand-50/50 pl-4 pr-12 text-sm placeholder:text-muted/80 focus:border-brand-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-200"
       />
       <button type="submit" className="absolute right-1 top-1 grid size-9 place-items-center rounded-full bg-brand-600 text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400" aria-label={t('search')}>

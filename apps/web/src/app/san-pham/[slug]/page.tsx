@@ -11,6 +11,7 @@ import { ProductGallery } from '@/components/product/ProductGallery';
 import { ProductPurchase } from '@/components/product/ProductPurchase';
 import { ProductGrid } from '@/components/product/ProductCard';
 import Link from 'next/link';
+import { BadgeCheck, MessageCircle, Truck } from 'lucide-react';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -107,6 +108,12 @@ export default async function ProductPage({ params }: Readonly<Props>) {
     ...p.attributes.map((a) => ({ name: a.name, value: a.value })),
   ] as { name: string; value: string; href?: string }[];
 
+  const promises = [
+    { icon: BadgeCheck, label: t('promiseGenuine') },
+    { icon: Truck, label: t('promiseShipping') },
+    { icon: MessageCircle, label: t('promiseSupport') },
+  ];
+
   return (
     <div className="container-page pt-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replaceAll('<', String.raw`\u003c`) }} />
@@ -124,6 +131,16 @@ export default async function ProductPage({ params }: Readonly<Props>) {
           <div className="mt-6">
             <ProductPurchase product={p} />
           </div>
+          <ul className="mt-6 grid gap-3 border-t border-line pt-6 text-sm sm:grid-cols-3">
+            {promises.map(({ icon: Icon, label }) => (
+              <li key={label} className="flex items-center gap-2.5 text-ink/80">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700" aria-hidden>
+                  <Icon className="size-4" strokeWidth={1.75} />
+                </span>
+                {label}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
@@ -148,15 +165,15 @@ export default async function ProductPage({ params }: Readonly<Props>) {
             </section>
           )}
         </div>
-        <aside className="h-fit rounded-card border border-line bg-white p-6">
+        <aside className="h-fit rounded-card border border-line bg-white p-6 lg:sticky lg:top-40">
           <h2 className="mb-3 text-lg font-semibold">{t('specs')}</h2>
           <dl className="divide-y divide-line text-sm">
             {specs.map((s) => (
               <div key={s.name} className="flex justify-between gap-4 py-2.5">
                 <dt className="text-muted">{s.name}</dt>
-                <dd className="text-right font-medium text-ink">
+                <dd className="min-w-0 break-words text-right font-medium text-ink">
                   {s.href ? (
-                    <Link href={s.href} className="hover:text-brand-700">
+                    <Link href={s.href} className="text-brand-700 underline-offset-2 hover:underline">
                       {s.value}
                     </Link>
                   ) : (

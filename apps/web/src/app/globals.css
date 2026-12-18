@@ -15,6 +15,11 @@
   --color-brand-700: #7a2c46;
   --color-brand-800: #64253a;
   --color-brand-900: #521f31;
+  --color-brand-950: #3a1522;
+  /* Champagne accent – small highlights only (eyebrows, rules, stars). */
+  --color-gold-100: #f5ecdc;
+  --color-gold-400: #c9a46a;
+  --color-gold-600: #80602c;
   --color-ink: #231b1e;
   --color-muted: #6e6366;
   --color-line: #ebe4e1;
@@ -22,8 +27,49 @@
   --radius-card: 0.875rem;
 }
 
+html {
+  /* Keep anchored/focused content clear of the sticky header. */
+  scroll-padding-top: 9rem;
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   @apply bg-surface text-ink antialiased;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a,
+button,
+input,
+label,
+select,
+summary,
+textarea {
+  touch-action: manipulation;
+}
+
+::selection {
+  @apply bg-brand-200 text-brand-900;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Long-form HTML (product description, CMS pages, posts) – sanitized by the API. */

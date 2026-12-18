@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/format';
 
-type Variant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+type Variant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'light' | 'onDark';
 type Size = 'sm' | 'md' | 'lg';
 
 const base =
@@ -13,6 +13,9 @@ const variants: Record<Variant, string> = {
   outline: 'border border-brand-300 bg-white text-brand-700 hover:bg-brand-50',
   ghost: 'text-ink hover:bg-brand-50',
   danger: 'bg-red-600 text-white hover:bg-red-700',
+  /** On dark brand panels: solid white pill / outlined white pill. */
+  light: 'bg-white text-brand-800 shadow-sm hover:bg-gold-100',
+  onDark: 'text-white ring-1 ring-white/40 hover:bg-white/10',
 };
 const sizes: Record<Size, string> = { sm: 'h-9 px-4 text-sm', md: 'h-11 px-5 text-sm', lg: 'h-12 px-7 text-base' };
 
