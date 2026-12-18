@@ -3,7 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, CheckCircle2, Circle, ExternalLink, ImagePlus, Pencil, Plus, PenLine, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -129,10 +129,14 @@ function ProductFormView({ product }: Readonly<{ product?: Product }>) {
 
   const form = useForm<ProductForm>({ resolver: zodResolver(productFormSchema), defaultValues: toForm(product) });
   const { register, control, handleSubmit, formState, setValue, watch, reset } = form;
-  // Pick up server changes (e.g. after variant edits) unless the user has unsaved edits.
+  // Pick up server changes (e.g. after variant edits) unless the user has unsaved edits. Only react to new
+  // server data: re-running on form renders could reset before `isDirty` updates and wipe what was just typed.
+  const synced = useRef(product);
   useEffect(() => {
-    if (product && !form.formState.isDirty) reset(toForm(product));
-  }, [product, reset, form.formState]);
+    if (!product || product === synced.current) return;
+    synced.current = product;
+    if (!form.formState.isDirty) reset(toForm(product));
+  }, [product, reset, form]);
   const e = formState.errors;
   const images = useFieldArray({ control, name: 'images' });
   const attributes = useFieldArray({ control, name: 'attributes' });
