@@ -33,7 +33,7 @@ export function ProductGallery({ images, name }: Readonly<{ images: { url: strin
                 aria-label={t('image', { index: i + 1 })}
                 aria-current={i === active}
                 className={cn(
-                  'relative block size-20 overflow-hidden rounded-xl border-2 bg-brand-50 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400',
+                  'relative block size-20 overflow-hidden rounded-xl border-2 bg-brand-50 transition-[opacity,border-color] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400',
                   i === active ? 'border-brand-500' : 'border-transparent opacity-70 hover:opacity-100',
                 )}
               >

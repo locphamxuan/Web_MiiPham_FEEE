@@ -7,7 +7,7 @@ export function Price({ value, prefix, unit, className, size = 'md' }: Readonly<
   const sizes = { sm: 'text-sm', md: 'text-base', lg: 'text-2xl sm:text-3xl' };
   if (value == null) return <span className={cn('font-semibold text-brand-700', sizes[size], className)}>{t('contactPrice')}</span>;
   return (
-    <span className={cn('font-bold text-brand-700', sizes[size], className)}>
+    <span className={cn('font-bold tabular-nums text-brand-700', sizes[size], className)}>
       {prefix && <span className="mr-1 text-xs font-normal text-muted">{prefix}</span>}
       {formatVnd(value)}
       {unit && <span className="ml-0.5 text-xs font-normal text-muted">/{unit}</span>}

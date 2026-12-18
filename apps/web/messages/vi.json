@@ -151,6 +151,10 @@
     "related": "Sản phẩm liên quan",
     "previewNote": "Giá cuối cùng được hệ thống xác nhận ở giỏ hàng.",
     "noImage": "Chưa có ảnh",
+    "featured": "Nổi bật",
+    "promiseGenuine": "Chính hãng, đủ chứng từ",
+    "promiseShipping": "Giao hàng toàn quốc",
+    "promiseSupport": "Tư vấn sỉ qua Zalo",
     "image": "Ảnh {index}",
     "notFound": "Không tìm thấy sản phẩm"
   },
