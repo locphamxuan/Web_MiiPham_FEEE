@@ -56,11 +56,12 @@ export function DataTable<T>({
                   ))}
                 </tr>
               ))
-            : rows?.map((r) => (
+            : rows?.map((r, i) => (
                 <tr
                   key={rowKey(r)}
                   onClick={onRowClick ? (e) => !isFromControl(e.target) && onRowClick(r) : undefined}
-                  className={cn('border-b border-line/70 transition-colors last:border-0 hover:bg-brand-50/40', onRowClick && 'cursor-pointer', rowClassName?.(r))}
+                  style={{ animationDelay: `${Math.min(i, 12) * 30}ms` }}
+                  className={cn('animate-fade border-b border-line/70 transition-colors last:border-0 hover:bg-brand-50/40', onRowClick && 'cursor-pointer', rowClassName?.(r))}
                 >
                   {columns.map((c) => (
                     <td key={c.key} className={cn('px-3 py-2.5 align-middle first:pl-5 last:pr-5', c.className)}>

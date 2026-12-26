@@ -1,8 +1,9 @@
 @import 'tailwindcss';
+@import '../../../../packages/ui/src/motion.css';
 /* Classes used by the shared UI package. */
 @source '../../../../packages/ui/src';
 
-/* Design tokens – Công ty XQ: deep rose-wine on warm neutrals (flat, no gradients). Change here to rebrand. */
+/* Design tokens – Công ty XQ: deep rose-wine on warm neutrals, soft glows on dark panels. Change here to rebrand. */
 @theme {
   --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
   --color-brand-50: #fbf4f6;
@@ -59,17 +60,6 @@ textarea {
 
 ::selection {
   @apply bg-brand-200 text-brand-900;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
 }
 
 /* Long-form HTML (product description, CMS pages, posts) – sanitized by the API. */

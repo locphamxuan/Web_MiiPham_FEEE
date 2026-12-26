@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronDown, Menu, Phone, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { CategoryNode } from '@/lib/types';
@@ -41,10 +42,11 @@ export function MobileMenu({ categories, phone }: Readonly<{ categories: Categor
       >
         <Menu className="size-5" aria-hidden />
       </button>
-      {open && (
+      {/* Portal: the header's backdrop-filter would otherwise trap this fixed layer inside the header box. */}
+      {open && createPortal(
         <dialog open className="fixed inset-0 z-50 m-0 size-full max-h-none max-w-none border-0 bg-transparent p-0 md:hidden" aria-modal="true" aria-label={t('categories')}>
-          <button type="button" tabIndex={-1} aria-label={tc('close')} className="absolute inset-0 cursor-default bg-ink/40 backdrop-blur-sm" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-[85%] max-w-sm flex-col overflow-y-auto overscroll-contain bg-white shadow-2xl">
+          <button type="button" tabIndex={-1} aria-label={tc('close')} className="absolute inset-0 animate-fade cursor-default bg-ink/40 backdrop-blur-sm" onClick={() => setOpen(false)} />
+          <div className="absolute inset-y-0 left-0 flex w-[85%] animate-drawer max-w-sm flex-col overflow-y-auto overscroll-contain bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <span className="font-semibold text-brand-800">{t('categories')}</span>
               <button type="button" onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-full hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-400" aria-label={t('closeMenu')}>
@@ -117,7 +119,8 @@ export function MobileMenu({ categories, phone }: Readonly<{ categories: Categor
               </a>
             )}
           </div>
-        </dialog>
+        </dialog>,
+        document.body,
       )}
     </>
   );

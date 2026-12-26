@@ -1,5 +1,5 @@
 import {
-  AD_CAMPAIGN_STATUS_LABEL, ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, PRODUCT_STATUS_LABEL, QUOTE_STATUS_LABEL, RFQ_STATUS_LABEL, SOCIAL_POST_STATUS_LABEL,
+  AD_CAMPAIGN_STATUS_LABEL, GOODS_RECEIPT_STATUS_LABEL, ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, PRODUCT_STATUS_LABEL, QUOTE_STATUS_LABEL, RFQ_STATUS_LABEL, SOCIAL_POST_STATUS_LABEL,
 } from '@b2b/shared';
 import { StatusChip, type ChipTone } from '@b2b/ui';
 import { cn } from '@/lib/format';
@@ -16,7 +16,7 @@ export function Badge({ tone = 'gray', dot = true, className, children }: Readon
   );
 }
 
-type Kind = 'order' | 'payment' | 'rfq' | 'quote' | 'product' | 'social' | 'content' | 'ad';
+type Kind = 'order' | 'payment' | 'rfq' | 'quote' | 'product' | 'social' | 'content' | 'ad' | 'receipt';
 
 const LABELS: Record<Kind, Record<string, string>> = {
   order: ORDER_STATUS_LABEL,
@@ -27,6 +27,7 @@ const LABELS: Record<Kind, Record<string, string>> = {
   social: SOCIAL_POST_STATUS_LABEL,
   content: { DRAFT: 'Nháp', PUBLISHED: 'Đã xuất bản', ARCHIVED: 'Lưu trữ' },
   ad: AD_CAMPAIGN_STATUS_LABEL,
+  receipt: GOODS_RECEIPT_STATUS_LABEL,
 };
 
 const TONES: Record<string, Tone> = {
@@ -45,11 +46,12 @@ const TONES: Record<string, Tone> = {
 /** Per-kind overrides where a shared status name needs a different colour. */
 const KIND_TONES: Partial<Record<Kind, Record<string, Tone>>> = {
   ad: { ACTIVE: 'green', PAUSED: 'orange', COMPLETED: 'gray' },
+  receipt: { SUBMITTED: 'yellow', CHANGES_REQUESTED: 'orange', APPROVED: 'green' },
 };
 
 export const statusLabel = (kind: Kind, status: string) => LABELS[kind][status] ?? status;
 
-export function StatusBadge({ kind, status, className }: { kind: Kind; status: string; className?: string }) {
+export function StatusBadge({ kind, status, className }: Readonly<{ kind: Kind; status: string; className?: string }>) {
   return (
     <Badge tone={KIND_TONES[kind]?.[status] ?? TONES[status] ?? 'gray'} className={className}>
       {statusLabel(kind, status)}

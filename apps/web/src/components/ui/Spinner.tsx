@@ -11,5 +11,5 @@ export function Spinner({ className, label }: Readonly<{ className?: string; lab
 }
 
 export function Skeleton({ className }: Readonly<{ className?: string }>) {
-  return <div className={cn('animate-pulse rounded-xl bg-brand-100/60', className)} aria-hidden />;
+  return <div className={cn('skeleton rounded-xl', className)} aria-hidden />;
 }

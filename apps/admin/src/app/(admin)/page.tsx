@@ -1,34 +1,21 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, ClipboardList, Package, ReceiptText, TrendingUp, UserPlus } from 'lucide-react';
+import { AlertTriangle, ClipboardCheck, ClipboardList, Package, ReceiptText, TrendingUp, UserPlus } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { ORDER_STATUS_LABEL, OrderStatus, Permission } from '@b2b/shared';
 import { fillSeries, RevenueChart } from '@/components/charts';
 import { DateRangeFilter, lastDays, type Range } from '@/components/date-range';
 import { RequirePerm } from '@/components/forbidden';
+import { Kpi } from '@/components/kpi';
 import { Card, CardBody, CardHeader, DataTable, LoadingBlock, PageHeader, StatusBadge } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { useReceiptSummary } from '@/lib/goods-receipts';
 import { dayEndIso, dayStartIso, formatDate, formatNumber, formatVnd } from '@/lib/format';
+import { homePath } from '@/lib/nav';
 import type { DashboardOverview, SalesReport } from '@/lib/types';
-
-function Kpi({ icon: Icon, label, value, hint, href, tone = 'pink' }: Readonly<{ icon: React.ElementType; label: string; value: React.ReactNode; hint?: string; href?: string; tone?: 'pink' | 'amber' | 'sky' | 'emerald' }>) {
-  const tones = { pink: 'bg-brand-50 text-brand-600', amber: 'bg-amber-50 text-amber-600', sky: 'bg-sky-50 text-sky-600', emerald: 'bg-emerald-50 text-emerald-600' };
-  const body = (
-    <Card className="h-full p-4 transition-shadow hover:shadow-md">
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-xs font-medium text-muted">{label}</p>
-        <span className={`grid h-8 w-8 place-items-center rounded-lg ${tones[tone]}`}>
-          <Icon className="h-4 w-4" />
-        </span>
-      </div>
-      <p className="mt-2 text-xl font-semibold tracking-tight tabular-nums">{value}</p>
-      {hint && <p className="mt-0.5 text-[11px] text-muted">{hint}</p>}
-    </Card>
-  );
-  return href ? <Link href={href}>{body}</Link> : body;
-}
 
 function RevenueBody({ allowed, isLoading, report, range }: Readonly<{ allowed: boolean; isLoading: boolean; report: SalesReport | undefined; range: Range }>) {
   if (!allowed) return <p className="text-sm text-muted">Bạn chưa có quyền xem báo cáo.</p>;
@@ -38,6 +25,13 @@ function RevenueBody({ allowed, isLoading, report, range }: Readonly<{ allowed: 
 
 export default function DashboardPage() {
   const { can } = useAuth();
+  const router = useRouter();
+  // Roles without this dashboard (e.g. importers) land on their own first page instead.
+  const home = homePath(can);
+  useEffect(() => {
+    if (home !== '/') router.replace(home);
+  }, [home, router]);
+  const receipts = useReceiptSummary(can(Permission.ReceiptApprove));
   const [range, setRange] = useState(lastDays(30));
   const overview = useQuery({ queryKey: ['dashboard'], queryFn: () => api<DashboardOverview>('/admin/dashboard'), enabled: can(Permission.DashboardView) });
   const sales = useQuery({
@@ -48,6 +42,7 @@ export default function DashboardPage() {
   const d = overview.data;
   const totalOrders = d ? Object.values(d.ordersByStatus).reduce((a, b) => a + (b ?? 0), 0) : 0;
 
+  if (home !== '/') return <LoadingBlock />;
   return (
     <RequirePerm perm={Permission.DashboardView}>
       <PageHeader title="Bảng điều khiển" description="Tình hình kinh doanh sỉ hôm nay" actions={can(Permission.ReportView) && <DateRangeFilter value={range} onChange={setRange} />} />
@@ -55,13 +50,14 @@ export default function DashboardPage() {
         <LoadingBlock />
       ) : (
         <div className="space-y-5">
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-            <Kpi icon={TrendingUp} label="Doanh thu tháng này" value={formatVnd(d.revenueThisMonth)} hint={`${d.ordersThisMonth} đơn đã xác nhận`} tone="emerald" />
-            <Kpi icon={ReceiptText} label="Đơn chờ xác nhận" value={formatNumber(d.ordersByStatus.PENDING_CONFIRMATION ?? 0)} href="/don-hang" tone="amber" />
-            <Kpi icon={ClipboardList} label="Yêu cầu báo giá mới" value={formatNumber(d.newRfqs)} href="/bao-gia" />
-            <Kpi icon={UserPlus} label="Khách mới (30 ngày)" value={formatNumber(d.newCustomers30d)} href="/khach-hang" tone="sky" />
-            <Kpi icon={Package} label="Sản phẩm đang bán" value={formatNumber(d.publishedProducts)} href="/san-pham" />
-            <Kpi icon={AlertTriangle} label="Biến thể sắp hết" value={formatNumber(d.lowStockVariants)} href="/ton-kho" tone="amber" />
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <Kpi wide index={0} icon={TrendingUp} label="Doanh thu tháng này" value={d.revenueThisMonth} format={formatVnd} hint={`${d.ordersThisMonth} đơn đã xác nhận`} tone="emerald" />
+            <Kpi index={1} icon={ReceiptText} label="Đơn chờ xác nhận" value={d.ordersByStatus.PENDING_CONFIRMATION ?? 0} href="/don-hang" tone="amber" />
+            <Kpi index={2} icon={ClipboardList} label="Yêu cầu báo giá mới" value={d.newRfqs} href="/bao-gia" />
+            {receipts.data && <Kpi index={3} icon={ClipboardCheck} label="Lô nhập chờ duyệt" value={receipts.data.counts.SUBMITTED ?? 0} href="/duyet-nhap-hang" tone="amber" />}
+            <Kpi index={4} icon={UserPlus} label="Khách mới (30 ngày)" value={d.newCustomers30d} href="/khach-hang" tone="sky" />
+            <Kpi index={5} icon={Package} label="Sản phẩm đang bán" value={d.publishedProducts} href="/san-pham" />
+            <Kpi index={6} icon={AlertTriangle} label="Biến thể sắp hết" value={d.lowStockVariants} href="/ton-kho" tone="amber" />
           </div>
 
           <div className="grid gap-5 xl:grid-cols-3">
@@ -86,7 +82,7 @@ export default function DashboardPage() {
                         <span className="font-medium tabular-nums">{n}</span>
                       </div>
                       <div className="h-1.5 overflow-hidden rounded-full bg-brand-50">
-                        <div className="h-full rounded-full bg-brand-400" style={{ width: `${totalOrders ? (n / totalOrders) * 100 : 0}%` }} />
+                        <div className="h-full origin-left animate-grow-x rounded-full bg-brand-400" style={{ width: `${totalOrders ? (n / totalOrders) * 100 : 0}%` }} />
                       </div>
                     </Link>
                   );

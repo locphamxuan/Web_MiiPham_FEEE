@@ -1,4 +1,4 @@
-import type { AdCallToAction, AdCampaignStatus, AdObjective, OrderStatus, PaymentMethod, PaymentStatus, ProductStatus, QuoteStatus, RfqStatus, SocialChannel, SocialPostStatus } from '@b2b/shared';
+import type { AdCallToAction, AdCampaignStatus, AdObjective, GoodsReceiptStatus, OrderStatus, PaymentMethod, PaymentStatus, ProductStatus, QuoteStatus, RfqStatus, SocialChannel, SocialPostStatus } from '@b2b/shared';
 
 export interface Paginated<T> {
   items: T[];
@@ -604,4 +604,74 @@ export interface AdCampaign {
   approvedAt: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+// ───── Goods receipts ─────
+interface Person {
+  id: string;
+  fullName: string;
+}
+
+export interface ReceiptVariantOption {
+  id: string;
+  sku: string;
+  name: string;
+  unit: string;
+  product: { name: string };
+}
+
+export interface GoodsReceiptListItem {
+  id: string;
+  code: string;
+  status: GoodsReceiptStatus;
+  referenceNo: string | null;
+  arrivalDate: string;
+  totalQty: number;
+  totalCost: number;
+  submittedAt: string | null;
+  createdAt: string;
+  supplier: { id: string; name: string } | null;
+  createdBy: Person;
+  _count: { items: number; messages: number };
+}
+
+export interface GoodsReceiptLine {
+  id: string;
+  variantId: string;
+  productName: string;
+  variantName: string;
+  sku: string;
+  lotNumber: string;
+  manufactureDate: string | null;
+  expiryDate: string | null;
+  qty: number;
+  unitCost: number;
+  lineTotal: number;
+  note: string | null;
+}
+
+export interface GoodsReceiptMessage {
+  id: string;
+  /** Set when the entry moved the receipt to a new status. */
+  status: GoodsReceiptStatus | null;
+  body: string | null;
+  createdAt: string;
+  author: Person;
+}
+
+export interface GoodsReceipt extends Omit<GoodsReceiptListItem, '_count'> {
+  note: string | null;
+  reviewedAt: string | null;
+  reviewedBy: Person | null;
+  items: GoodsReceiptLine[];
+  messages: GoodsReceiptMessage[];
+}
+
+export interface GoodsReceiptSummary {
+  counts: Partial<Record<GoodsReceiptStatus, number>>;
+  approvedQty: number;
+  approvedCost: number;
+  series: { month: string; qty: number; cost: number }[];
+  recentFeedback: (GoodsReceiptMessage & { receipt: { id: string; code: string; status: GoodsReceiptStatus } })[];
+  expiringLots: (Pick<GoodsReceiptLine, 'id' | 'productName' | 'variantName' | 'sku' | 'lotNumber' | 'expiryDate' | 'qty'> & { receiptId: string })[];
 }
