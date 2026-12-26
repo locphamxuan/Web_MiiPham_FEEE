@@ -13,7 +13,7 @@ export function ContactDock() {
       className="fixed right-4 z-40 flex flex-col gap-3 sm:right-6"
       style={{ bottom: 'max(1.25rem, calc(env(safe-area-inset-bottom) + 0.75rem))' }}
     >
-      <a href={CONTACT.zaloUrl} target="_blank" rel="noopener noreferrer" className={link} aria-label={`Chat Zalo ${formatPhone(CONTACT.zaloPhone)}`}>
+      <a href={CONTACT.zaloUrl} target="_blank" rel="noopener noreferrer" className={`${link} animate-halo`} aria-label={`Chat Zalo ${formatPhone(CONTACT.zaloPhone)}`}>
         <ZaloIcon className="size-12 rounded-2xl" />
         <span className={tip} aria-hidden>
           Zalo {formatPhone(CONTACT.zaloPhone)}

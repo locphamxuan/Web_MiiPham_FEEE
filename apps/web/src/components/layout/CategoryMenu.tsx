@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, LayoutGrid } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { CategoryNode } from '@/lib/types';
+import { cn } from '@/lib/format';
 
 /** Desktop mega-menu of the category tree (hover or click/keyboard). */
 export function CategoryMenu({ categories }: Readonly<{ categories: CategoryNode[] }>) {
@@ -35,10 +36,10 @@ export function CategoryMenu({ categories }: Readonly<{ categories: CategoryNode
       >
         <LayoutGrid className="size-4" aria-hidden />
         {t('categories')}
-        <ChevronDown className="size-4" aria-hidden />
+        <ChevronDown className={cn('size-4 transition-transform duration-300', open && 'rotate-180')} aria-hidden />
       </button>
       {open && (
-        <div id="category-menu" className="absolute left-0 top-full z-50 pt-2">
+        <div id="category-menu" className="absolute left-0 top-full z-50 origin-top-left animate-pop pt-2">
           <div className="grid w-[min(56rem,calc(100vw-3rem))] grid-cols-2 gap-x-6 gap-y-5 rounded-2xl border border-line bg-white p-6 shadow-xl shadow-brand-900/5 lg:grid-cols-3">
             {categories.map((c) => (
               <div key={c.slug}>

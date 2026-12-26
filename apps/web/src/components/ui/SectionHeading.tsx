@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { Reveal } from '@b2b/ui';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 
 export function SectionHeading({ title, eyebrow, href, linkLabel }: Readonly<{ title: string; eyebrow?: string; href?: string; linkLabel?: string }>) {
   return (
-    <div className="mb-6 flex items-end justify-between gap-4 sm:mb-8">
+    <Reveal className="mb-6 flex items-end justify-between gap-4 sm:mb-8">
       <div className="min-w-0">
         {eyebrow && <Eyebrow className="mb-2">{eyebrow}</Eyebrow>}
         <h2 className="text-xl font-bold tracking-tight text-ink sm:text-[1.7rem]">{title}</h2>
@@ -18,6 +19,6 @@ export function SectionHeading({ title, eyebrow, href, linkLabel }: Readonly<{ t
           <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
         </Link>
       )}
-    </div>
+    </Reveal>
   );
 }

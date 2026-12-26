@@ -4,7 +4,7 @@ import { Search } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { api } from '@/lib/api';
 import { useDebounced } from '@/lib/hooks';
-import type { Paginated, StockRow } from '@/lib/types';
+import type { Paginated, ReceiptVariantOption, StockRow } from '@/lib/types';
 import { Dialog, EmptyState, Input, LoadingBlock } from './ui';
 
 export interface PickedVariant {
@@ -14,16 +14,26 @@ export interface PickedVariant {
   productName: string;
 }
 
-/** Searches active variants (by SKU or product name) – uses the inventory list endpoint. */
-export function VariantPicker({ open, onClose, onPick, exclude = [] }: Readonly<{ open: boolean; onClose: () => void; onPick: (v: PickedVariant) => void; exclude?: string[] }>) {
+type Option = PickedVariant & { hint?: string };
+type PickerProps = Readonly<{ open: boolean; onClose: () => void; onPick: (v: PickedVariant) => void; exclude?: string[] }>;
+
+const fromInventory = async (q?: string): Promise<Option[]> => {
+  const { items } = await api<Paginated<StockRow>>('/admin/inventory', { query: { q, pageSize: 30 } });
+  return items.map((r) => ({ id: r.id, sku: r.sku, name: r.name, productName: r.product.name, hint: `Có sẵn ${r.available}` }));
+};
+/** Names only – available to importers, who have no inventory or catalog permission. */
+const fromReceiptOptions = async (q?: string): Promise<Option[]> => {
+  const items = await api<ReceiptVariantOption[]>('/admin/goods-receipts/options/variants', { query: { q } });
+  return items.map((r) => ({ id: r.id, sku: r.sku, name: r.name, productName: r.product.name, hint: r.unit }));
+};
+const SOURCES = { inventory: fromInventory, receipt: fromReceiptOptions };
+
+/** Searches variants by SKU or product name. `source` picks the endpoint matching the user's permissions. */
+export function VariantPicker({ open, onClose, onPick, exclude = [], source = 'inventory' }: PickerProps & Readonly<{ source?: keyof typeof SOURCES }>) {
   const [q, setQ] = useState('');
   const dq = useDebounced(q);
-  const { data, isLoading } = useQuery({
-    queryKey: ['variant-search', dq],
-    queryFn: () => api<Paginated<StockRow>>('/admin/inventory', { query: { q: dq || undefined, pageSize: 30 } }),
-    enabled: open,
-  });
-  const rows = data?.items.filter((r) => !exclude.includes(r.id)) ?? [];
+  const { data, isLoading } = useQuery({ queryKey: ['variant-search', source, dq], queryFn: () => SOURCES[source](dq || undefined), enabled: open });
+  const rows = data?.filter((r) => !exclude.includes(r.id)) ?? [];
   let content: ReactNode;
   if (isLoading) content = <LoadingBlock />;
   else if (rows.length) {
@@ -35,17 +45,17 @@ export function VariantPicker({ open, onClose, onPick, exclude = [] }: Readonly<
               type="button"
               className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-brand-50/60"
               onClick={() => {
-                onPick({ id: r.id, sku: r.sku, name: r.name, productName: r.product.name });
+                onPick({ id: r.id, sku: r.sku, name: r.name, productName: r.productName });
                 onClose();
               }}
             >
               <span className="min-w-0">
-                <span className="block truncate font-medium">{r.product.name}</span>
+                <span className="block truncate font-medium">{r.productName}</span>
                 <span className="block text-xs text-muted">
                   {r.sku} · {r.name}
                 </span>
               </span>
-              <span className="shrink-0 text-xs text-muted">Có sẵn {r.available}</span>
+              <span className="shrink-0 text-xs text-muted">{r.hint}</span>
             </button>
           </li>
         ))}

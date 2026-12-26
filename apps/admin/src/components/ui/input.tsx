@@ -1,19 +1,22 @@
 import { cn } from '@/lib/format';
 
 const control =
-  'w-full rounded-lg border border-line bg-white px-3 text-sm text-ink placeholder:text-muted/70 transition-colors focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:bg-surface disabled:text-muted aria-[invalid=true]:border-red-400';
+  'rounded-lg border border-line bg-white px-3 text-sm text-ink placeholder:text-muted/70 transition-colors focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:bg-surface disabled:text-muted aria-[invalid=true]:border-red-400';
+
+/** Controls fill their container unless the caller sets a width (class order alone cannot decide between w-full and w-36). */
+const widthClass = (className?: string) => (/(?:^|\s)w-/.test(className ?? '') ? undefined : 'w-full');
 
 export function Input({ className, ...props }: React.ComponentProps<'input'>) {
-  return <input className={cn(control, 'h-9', className)} {...props} />;
+  return <input className={cn(control, widthClass(className), 'h-9', className)} {...props} />;
 }
 
 export function Textarea({ className, rows = 3, ...props }: React.ComponentProps<'textarea'>) {
-  return <textarea rows={rows} className={cn(control, 'py-2 leading-relaxed', className)} {...props} />;
+  return <textarea rows={rows} className={cn(control, widthClass(className), 'py-2 leading-relaxed', className)} {...props} />;
 }
 
 export function Select({ className, children, ...props }: React.ComponentProps<'select'>) {
   return (
-    <select className={cn(control, 'h-9 pr-8', className)} {...props}>
+    <select className={cn(control, widthClass(className), 'h-9 pr-8', className)} {...props}>
       {children}
     </select>
   );

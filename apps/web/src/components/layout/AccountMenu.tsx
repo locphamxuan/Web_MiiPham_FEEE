@@ -57,7 +57,7 @@ export function AccountMenu() {
         <ChevronDown className="hidden size-4 sm:block" aria-hidden />
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 mt-2 w-60 rounded-2xl border border-line bg-white p-2 shadow-xl shadow-brand-900/5">
+        <div role="menu" className="absolute right-0 mt-2 origin-top-right animate-pop w-60 rounded-2xl border border-line bg-white p-2 shadow-xl shadow-brand-900/5">
           <p className="truncate px-3 py-2 text-xs text-muted">{user.email}</p>
           <Link role="menuitem" href="/tai-khoan" className={item} onClick={() => setOpen(false)}>
             <User className="size-4" aria-hidden /> {t('account')}

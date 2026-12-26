@@ -69,7 +69,7 @@ export function Dialog({
 
   if (!open || !mounted) return null;
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/40 p-4 backdrop-blur-[1px] sm:p-8">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto animate-fade bg-ink/40 p-4 backdrop-blur-[1px] sm:p-8">
       <button type="button" tabIndex={-1} aria-label="Đóng" className="fixed inset-0 cursor-default" onClick={onClose} />
       <dialog
         ref={panel}
@@ -77,7 +77,7 @@ export function Dialog({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={cn('relative m-0 my-auto w-full rounded-card border-0 bg-white p-0 text-inherit shadow-xl outline-none', sizes[size])}
+        className={cn('relative m-0 my-auto w-full animate-rise rounded-card border-0 bg-white p-0 text-inherit shadow-xl outline-none', sizes[size])}
       >
         <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
           <div>

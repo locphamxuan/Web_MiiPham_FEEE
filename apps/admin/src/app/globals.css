@@ -1,8 +1,9 @@
 @import 'tailwindcss';
+@import '../../../../packages/ui/src/motion.css';
 /* Classes used by the shared UI package. */
 @source '../../../../packages/ui/src';
 
-/* Design tokens – Công ty XQ: deep rose-wine on warm neutrals (flat, no gradients). Change here to rebrand. */
+/* Design tokens – Công ty XQ: deep rose-wine on warm neutrals, soft glows on dark panels. Change here to rebrand. */
 @theme {
   --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
   --color-brand-50: #fbf4f6;
@@ -15,6 +16,10 @@
   --color-brand-700: #7a2c46;
   --color-brand-800: #64253a;
   --color-brand-900: #521f31;
+  --color-brand-950: #3a1522;
+  /* Champagne accent – small highlights only. */
+  --color-gold-100: #f5ecdc;
+  --color-gold-400: #c9a46a;
   --color-ink: #231b1e;
   --color-muted: #6e6366;
   --color-line: #ebe4e1;

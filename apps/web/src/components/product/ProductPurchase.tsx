@@ -99,7 +99,7 @@ export function ProductPurchase({ product }: Readonly<{ product: ProductDetail }
 
       <div className="rounded-2xl bg-brand-50/60 p-5 ring-1 ring-line">
         <p className="text-xs text-muted">{t('unitPrice')}</p>
-        <p className="mt-1 text-3xl font-bold tabular-nums text-brand-700">
+        <p key={unitPrice} className="mt-1 animate-fade text-3xl font-bold tabular-nums text-brand-700">
           {unitPrice == null ? tc('contactPrice') : formatVnd(unitPrice)}
           {unitPrice != null && <span className="ml-1 text-sm font-normal text-muted">{t('perUnit', { unit: variant.unit })}</span>}
         </p>
@@ -120,7 +120,7 @@ export function ProductPurchase({ product }: Readonly<{ product: ProductDetail }
               </thead>
               <tbody>
                 {tiers.map((tier) => (
-                  <tr key={tier.minQty} className={cn('border-t border-line bg-white', activeTier?.minQty === tier.minQty && 'bg-brand-50 font-semibold text-brand-800')}>
+                  <tr key={tier.minQty} className={cn('border-t border-line bg-white transition-colors duration-300', activeTier?.minQty === tier.minQty && 'bg-brand-50 font-semibold text-brand-800')}>
                     <td className="px-3 py-2">{t('tierFrom', { qty: tier.minQty, unit: variant.unit })}</td>
                     <td className="px-3 py-2 text-right">{tier.unitPrice == null ? tc('contactPrice') : formatVnd(tier.unitPrice)}</td>
                   </tr>
