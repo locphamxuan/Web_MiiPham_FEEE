@@ -21,6 +21,9 @@ const PERM_LABEL: Record<string, string> = {
   'supplier.write': 'Sửa nhà cung cấp',
   'inventory.read': 'Xem tồn kho',
   'inventory.write': 'Nhập/điều chỉnh kho',
+  'receipt.read': 'Xem phiếu nhập hàng (của mình)',
+  'receipt.write': 'Khai báo lô nhập hàng',
+  'receipt.approve': 'Duyệt & phản hồi lô nhập (cần kèm xem giá vốn)',
   'customer.read': 'Xem khách hàng',
   'customer.write': 'Sửa khách hàng',
   'rfq.read': 'Xem yêu cầu báo giá',
@@ -46,7 +49,7 @@ const PERM_LABEL: Record<string, string> = {
 
 const GROUPS: [string, string[]][] = [
   ['Tổng quan & báo cáo', ['dashboard.', 'report.']],
-  ['Sản phẩm & kho', ['catalog.', 'pricing.', 'cost.', 'supplier.', 'inventory.', 'media.']],
+  ['Sản phẩm & kho', ['catalog.', 'pricing.', 'cost.', 'supplier.', 'inventory.', 'receipt.', 'media.']],
   ['Bán hàng', ['customer.', 'rfq.', 'order.', 'payment.']],
   ['Marketing & nội dung', ['marketing.', 'social.', 'ads.', 'cms.']],
   ['Hệ thống', ['staff.', 'audit.', 'settings.']],

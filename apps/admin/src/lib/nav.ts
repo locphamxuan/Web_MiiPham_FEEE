@@ -1,6 +1,6 @@
 import {
-  BarChart3, Boxes, ClipboardList, FileText, FolderTree, Image as ImageIcon, LayoutDashboard, type LucideIcon, Megaphone, Mic2, MonitorPlay,
-  Newspaper, Package, Radio, ReceiptText, ScrollText, Settings, ShieldCheck, Tags, Truck, UserCog, Users,
+  BarChart3, Boxes, ClipboardCheck, ClipboardList, FileText, FolderTree, Image as ImageIcon, LayoutDashboard, type LucideIcon, Megaphone, Mic2, MonitorPlay,
+  Newspaper, Package, PackagePlus, Radio, ReceiptText, ScrollText, Settings, ShieldCheck, Tags, Truck, UserCog, Users,
 } from 'lucide-react';
 import { Permission } from '@b2b/shared';
 
@@ -9,6 +9,8 @@ export interface NavItem {
   label: string;
   icon: LucideIcon;
   perm?: Permission;
+  /** Live counter shown next to the label. */
+  badge?: 'pendingReceipts';
 }
 export interface NavGroup {
   label: string;
@@ -22,6 +24,13 @@ export const NAV: NavGroup[] = [
     items: [
       { href: '/', label: 'Bảng điều khiển', icon: LayoutDashboard, perm: P.DashboardView },
       { href: '/bao-cao', label: 'Báo cáo', icon: BarChart3, perm: P.ReportView },
+    ],
+  },
+  {
+    label: 'Nhập hàng',
+    items: [
+      { href: '/nhap-hang', label: 'Lô hàng của tôi', icon: PackagePlus, perm: P.ReceiptWrite },
+      { href: '/duyet-nhap-hang', label: 'Duyệt lô nhập', icon: ClipboardCheck, perm: P.ReceiptApprove, badge: 'pendingReceipts' },
     ],
   },
   {
@@ -71,4 +80,7 @@ export const NAV: NavGroup[] = [
   },
 ];
 
-export const ROLE_LABEL: Record<string, string> = { OWNER: 'Chủ doanh nghiệp', SALES: 'Kinh doanh', WAREHOUSE: 'Kho', MARKETING: 'Marketing' };
+export const ROLE_LABEL: Record<string, string> = { OWNER: 'Chủ doanh nghiệp', SALES: 'Kinh doanh', WAREHOUSE: 'Kho', MARKETING: 'Marketing', IMPORTER: 'Nhập hàng' };
+
+/** Landing page: the first menu entry the user may open. */
+export const homePath = (can: (perm: Permission) => boolean) => NAV.flatMap((g) => g.items).find((i) => !i.perm || can(i.perm))?.href ?? '/';
