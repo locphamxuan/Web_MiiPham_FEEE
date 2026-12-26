@@ -4,7 +4,7 @@ import { Download, FileSpreadsheet } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { ORDER_STATUS_LABEL, Permission, RFQ_STATUS_LABEL, RfqStatus } from '@b2b/shared';
-import { fillSeries, OrdersBarChart, RevenueChart } from '@/components/charts';
+import { CountBarChart, fillSeries, RevenueChart } from '@/components/charts';
 import { DateRangeFilter, lastDays } from '@/components/date-range';
 import { RequirePerm } from '@/components/forbidden';
 import { Button, Card, CardBody, CardHeader, DataTable, LoadingBlock, PageHeader, Select } from '@/components/ui';
@@ -105,7 +105,7 @@ export default function ReportsPage() {
             <Card>
               <CardHeader title="Số đơn theo ngày" />
               <CardBody>
-                <OrdersBarChart data={series} height={260} />
+                <CountBarChart data={series.map((s) => ({ label: s.label, count: s.orders }))} name="Số đơn" height={260} />
               </CardBody>
             </Card>
           </div>
