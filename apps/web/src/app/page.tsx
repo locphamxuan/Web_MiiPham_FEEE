@@ -1,6 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 import { serverApi } from '@/lib/server-api';
-import type { Banner, CategoryNode, Paginated, PostSummary, ProductCard } from '@/lib/types';
+import type { Banner, Brand, CategoryNode, Paginated, PostSummary, ProductCard } from '@/lib/types';
+import { Reveal } from '@b2b/ui';
+import { BrandMarquee } from '@/components/home/BrandMarquee';
 import { HeroCarousel } from '@/components/home/HeroCarousel';
 import { CategoryCircles, HeroFallback, QuoteCta, ValueStrip } from '@/components/home/HomeSections';
 import { PostCard } from '@/components/post/PostCard';
@@ -10,11 +12,12 @@ import { SectionHeading } from '@/components/ui/SectionHeading';
 export const revalidate = 60;
 
 export default async function HomePage() {
-  const [t, tc, banners, categories, featured, latest, posts] = await Promise.all([
+  const [t, tc, banners, categories, brands, featured, latest, posts] = await Promise.all([
     getTranslations('home'),
     getTranslations('common'),
     serverApi<Banner[]>('/store/banners'),
     serverApi<CategoryNode[]>('/store/categories', { revalidate: 300 }),
+    serverApi<Brand[]>('/store/brands', { revalidate: 300 }),
     serverApi<Paginated<ProductCard>>('/store/products', { query: { featured: 'true', pageSize: 8 } }),
     serverApi<Paginated<ProductCard>>('/store/products', { query: { sort: 'newest', pageSize: 8 } }),
     serverApi<Paginated<PostSummary>>('/store/posts'),
@@ -40,6 +43,8 @@ export default async function HomePage() {
         </section>
       )}
 
+      {brands && brands.length > 0 && <BrandMarquee brands={brands} />}
+
       {featured && featured.items.length > 0 && (
         <section>
           <SectionHeading eyebrow={t('eyebrowFeatured')} title={t('featuredProducts')} href="/san-pham?featured=true" linkLabel={tc('viewAll')} />
@@ -60,10 +65,10 @@ export default async function HomePage() {
         <section>
           <SectionHeading eyebrow={t('eyebrowNews')} title={t('latestNews')} href="/tin-tuc" linkLabel={tc('viewAll')} />
           <ul className="grid gap-5 md:grid-cols-3">
-            {posts.items.slice(0, 3).map((p) => (
-              <li key={p.slug}>
+            {posts.items.slice(0, 3).map((p, i) => (
+              <Reveal as="li" key={p.slug} delay={i * 100}>
                 <PostCard post={p} sizes="(min-width: 768px) 33vw, 100vw" />
-              </li>
+              </Reveal>
             ))}
           </ul>
         </section>

@@ -6,6 +6,7 @@ import type { Paginated, PostSummary } from '@/lib/types';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Pagination } from '@/components/ui/Pagination';
+import { Reveal } from '@b2b/ui';
 import { PostCard } from '@/components/post/PostCard';
 
 export const metadata: Metadata = {
@@ -29,10 +30,10 @@ export default async function NewsPage({ searchParams }: Readonly<{ searchParams
           <EmptyState icon={<Newspaper className="size-6" />} title={t('noPosts')} />
         ) : (
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {posts.map((p) => (
-              <li key={p.slug}>
+            {posts.map((p, i) => (
+              <Reveal as="li" key={p.slug} delay={(i % 3) * 90}>
                 <PostCard post={p} as="h2" readMore={t('readMore')} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
-              </li>
+              </Reveal>
             ))}
           </ul>
         )}

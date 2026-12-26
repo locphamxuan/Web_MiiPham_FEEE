@@ -32,7 +32,7 @@ export default async function SuccessPage({ searchParams }: Readonly<{ searchPar
   return (
     <div className="container-page max-w-3xl pt-10">
       <Card className="text-center">
-        <CheckCircle2 className="mx-auto size-14 text-emerald-500" aria-hidden />
+        <CheckCircle2 className="mx-auto size-14 animate-bump rounded-full text-emerald-500" aria-hidden />
         <h1 className="mt-4 text-2xl font-bold text-ink">{type === 'order' ? t('orderTitle') : t('rfqTitle')}</h1>
         <p className="mt-2 text-muted">{type === 'order' ? t('orderDesc') : t('rfqDesc')}</p>
         <p className="mx-auto mt-3 inline-block rounded-2xl bg-brand-50 px-6 py-3 text-2xl font-bold tracking-wider text-brand-700">{code || '—'}</p>

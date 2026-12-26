@@ -10,6 +10,11 @@ import { AccountMenu } from './AccountMenu';
 import { MobileMenu } from './MobileMenu';
 import { CategoryMenu } from './CategoryMenu';
 import { Logo } from './Logo';
+import { cn } from '@/lib/format';
+
+/** Nav link with a champagne underline that draws in on hover. */
+const navLink =
+  'relative after:absolute after:inset-x-3 after:bottom-0.5 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-gold-400 after:transition-transform after:duration-300 hover:after:scale-x-100 rounded-full px-3 py-1.5 text-sm transition-colors hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-brand-400';
 
 export async function Header() {
   const [t, categories, settings] = await Promise.all([
@@ -20,8 +25,9 @@ export async function Header() {
   const cats = categories ?? [];
   const phone = settings?.company?.phone;
 
+  // md:-top-9 lets the 2.25rem top bar scroll away while the rest of the header stays pinned.
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80">
+    <header className="sticky top-0 z-40 border-b md:-top-9 border-line bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80">
       <div className="hidden bg-brand-900 text-brand-50 md:block">
         <div className="mx-auto flex h-9 max-w-7xl items-center justify-between gap-4 px-4 text-xs sm:px-6">
           <p className="truncate">{t('topbar')}</p>
@@ -63,15 +69,15 @@ export async function Header() {
       <nav aria-label={t('categories')} className="hidden border-t border-line md:block">
         <div className="mx-auto flex h-12 max-w-7xl items-center gap-1 px-4 sm:px-6">
           <CategoryMenu categories={cats} />
-          <Link href="/san-pham" className="rounded-full px-3 py-1.5 text-sm font-medium text-ink hover:bg-brand-50 hover:text-brand-700">
+          <Link href="/san-pham" className={cn(navLink, 'font-medium text-ink')}>
             {t('allProducts')}
           </Link>
           {cats.slice(0, 5).map((c) => (
-            <Link key={c.slug} href={`/danh-muc/${c.slug}`} className="hidden rounded-full px-3 py-1.5 text-sm text-ink/80 hover:bg-brand-50 hover:text-brand-700 lg:inline-block">
+            <Link key={c.slug} href={`/danh-muc/${c.slug}`} className={cn(navLink, 'hidden text-ink/80 lg:inline-block')}>
               {c.name}
             </Link>
           ))}
-          <Link href="/tin-tuc" className="ml-auto rounded-full px-3 py-1.5 text-sm text-ink/80 hover:bg-brand-50 hover:text-brand-700">
+          <Link href="/tin-tuc" className={cn(navLink, 'ml-auto text-ink/80')}>
             {t('news')}
           </Link>
         </div>

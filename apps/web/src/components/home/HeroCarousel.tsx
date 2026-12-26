@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import type { Banner } from '@/lib/types';
@@ -17,19 +17,14 @@ export function HeroCarousel({ banners, ctaLabel }: Readonly<{ banners: Banner[]
   const t = useTranslations('home');
   const [index, setIndex] = useState(0);
   const [hovered, setHovered] = useState(false);
-  const [stopped, setStopped] = useState(false);
+  // Autoplay starts only after mount, once the reduced-motion preference is known.
+  const [stopped, setStopped] = useState(true);
   const count = banners.length;
-  const go = useCallback((i: number) => setIndex(((i % count) + count) % count), [count]);
+  const go = (i: number) => setIndex(((i % count) + count) % count);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setStopped(true);
+    setStopped(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }, []);
-
-  useEffect(() => {
-    if (count < 2 || hovered || stopped) return;
-    const id = setInterval(() => setIndex((i) => (i + 1) % count), 6000);
-    return () => clearInterval(id);
-  }, [count, hovered, stopped]);
 
   if (!count) return null;
   return (
@@ -52,20 +47,23 @@ export function HeroCarousel({ banners, ctaLabel }: Readonly<{ banners: Banner[]
             aria-hidden={i !== index}
             className={cn('absolute inset-0 transition-opacity duration-700', i === index ? 'opacity-100' : 'pointer-events-none opacity-0')}
           >
-            <Img src={b.imageUrl} alt="" fill priority={i === 0} sizes="(min-width: 1280px) 1240px, 100vw" className="object-cover" />
+            <Img src={b.imageUrl} alt="" fill preload={i === 0} sizes="(min-width: 1280px) 1240px, 100vw" className={cn('object-cover', i === index && 'animate-kenburns')} />
             <div className="absolute inset-0 bg-brand-950/45 sm:bg-transparent sm:bg-gradient-to-r sm:from-brand-950/75 sm:via-brand-950/35 sm:to-transparent" />
             <div className="absolute inset-0 flex items-end pb-16 sm:items-center sm:pb-0">
-              <div className="max-w-xl px-6 sm:px-12">
-                <Eyebrow onDark className="hidden sm:inline-flex">
+              <div className="max-w-xl px-6 sm:px-18">
+                <Eyebrow onDark className={cn('hidden sm:inline-flex', i === index && 'animate-rise')}>
                   {t('heroEyebrow')}
                 </Eyebrow>
-                <h2 className="text-2xl sm:mt-3 font-bold leading-tight text-white sm:text-4xl lg:text-5xl">{b.title}</h2>
-                {b.subtitle && <p className="mt-3 line-clamp-3 text-sm text-white/90 sm:text-lg">{b.subtitle}</p>}
+                <h2 className={cn('text-2xl font-bold leading-tight text-white sm:mt-3 sm:text-4xl lg:text-5xl', i === index && 'animate-rise [animation-delay:120ms]')}>{b.title}</h2>
+                {b.subtitle && <p className={cn('mt-3 line-clamp-3 text-sm text-white/90 sm:text-lg', i === index && 'animate-rise [animation-delay:240ms]')}>{b.subtitle}</p>}
                 {b.linkUrl && (
                   <Link
                     href={b.linkUrl}
                     tabIndex={i === index ? 0 : -1}
-                    className="group/cta mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-brand-800 shadow-sm transition-colors hover:bg-gold-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    className={cn(
+                      'group/cta sheen mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-brand-800 shadow-sm transition-colors hover:bg-gold-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
+                      i === index && 'animate-rise [animation-delay:360ms]',
+                    )}
                   >
                     {ctaLabel}
                     <ChevronRight className="size-4 transition-transform group-hover/cta:translate-x-0.5" aria-hidden />
@@ -97,10 +95,18 @@ export function HeroCarousel({ banners, ctaLabel }: Readonly<{ banners: Banner[]
                   aria-label={t('bannerGo', { index: i + 1 })}
                   aria-current={i === index}
                   className={cn(
-                    'h-2 rounded-full transition-[width,background-color] duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
-                    i === index ? 'w-7 bg-white' : 'w-2 bg-white/60 hover:bg-white/80',
+                    'h-2 overflow-hidden rounded-full transition-[width,background-color] duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
+                    i === index ? 'w-12 bg-white/40' : 'w-2 bg-white/60 hover:bg-white/80',
                   )}
-                />
+                >
+                  {/* The filling bar is the autoplay timer: the next slide starts when it is full. */}
+                  {i === index && (
+                    <span
+                      className={cn('block size-full origin-left rounded-full bg-white', !stopped && 'animate-progress', hovered && '[animation-play-state:paused]')}
+                      onAnimationEnd={() => go(index + 1)}
+                    />
+                  )}
+                </button>
               ))}
             </div>
           </div>

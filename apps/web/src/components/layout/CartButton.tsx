@@ -16,7 +16,7 @@ export function CartButton() {
     >
       <ShoppingBag className="size-5" aria-hidden />
       {ready && count > 0 && (
-        <span className="absolute right-0.5 top-0.5 grid min-w-5 place-items-center rounded-full bg-brand-600 px-1 text-[11px] font-semibold leading-5 text-white ring-2 ring-white">
+        <span key={count} className="absolute right-0.5 top-0.5 grid min-w-5 animate-bump place-items-center rounded-full bg-brand-600 px-1 text-[11px] font-semibold leading-5 text-white ring-2 ring-white">
           {count > 99 ? '99+' : count}
         </span>
       )}

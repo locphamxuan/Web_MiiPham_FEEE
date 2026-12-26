@@ -15,7 +15,7 @@ export function ProductGallery({ images, name }: Readonly<{ images: { url: strin
     <div className="space-y-3">
       <div className="relative aspect-square overflow-hidden rounded-[1.5rem] border border-line bg-brand-50">
         {current ? (
-          <Img src={current.url} alt={current.alt || name} fill priority sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" />
+          <Img key={current.url} src={current.url} alt={current.alt || name} fill preload sizes="(min-width: 1024px) 560px, 100vw" className="animate-unveil object-cover transition-transform duration-700 ease-soft hover:scale-105" />
         ) : (
           <div className="grid size-full place-items-center text-brand-300">
             <ImageOff className="size-10" aria-hidden />

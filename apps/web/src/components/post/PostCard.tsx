@@ -15,8 +15,8 @@ type PostCardProps = Readonly<{
 
 export function PostCard({ post, as: Heading = 'h3', readMore, sizes }: PostCardProps) {
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-white transition-shadow hover:shadow-lg hover:shadow-brand-900/5">
-      <div className="relative aspect-[16/9] overflow-hidden bg-brand-50">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-white transition-[translate,box-shadow] duration-300 ease-soft hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-900/[0.07]">
+      <div className="sheen aspect-[16/9] bg-brand-50">
         {post.coverUrl && <Img src={post.coverUrl} alt="" fill sizes={sizes} className="object-cover transition-transform duration-500 group-hover:scale-105" />}
       </div>
       <div className="flex flex-1 flex-col p-4 sm:p-5">

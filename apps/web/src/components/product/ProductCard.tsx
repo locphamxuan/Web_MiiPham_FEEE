@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { ImageOff, Star } from 'lucide-react';
+import { Reveal } from '@b2b/ui';
 import type { ProductCard as ProductCardData } from '@/lib/types';
 import { Img } from '@/components/ui/Img';
 import { Price } from './Price';
@@ -9,8 +10,8 @@ import { StockBadge } from './StockBadge';
 export function ProductCard({ product, priority }: Readonly<{ product: ProductCardData; priority?: boolean }>) {
   const t = useTranslations('product');
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-card border border-line bg-white transition-[translate,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-900/[0.07] motion-reduce:hover:translate-y-0">
-      <div className="relative aspect-square overflow-hidden bg-brand-50">
+    <article className="group relative flex flex-col overflow-hidden rounded-card border border-line bg-white transition-[translate,border-color,box-shadow] duration-300 ease-soft hover:-translate-y-1.5 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-900/[0.07] motion-reduce:hover:translate-y-0">
+      <div className="sheen aspect-square bg-brand-50">
         {product.image ? (
           <Img
             src={product.image.url}
@@ -18,7 +19,7 @@ export function ProductCard({ product, priority }: Readonly<{ product: ProductCa
             fill
             priority={priority}
             sizes="(min-width: 1280px) 280px, (min-width: 768px) 30vw, 50vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:group-hover:scale-100"
+            className="object-cover transition-transform duration-700 ease-soft group-hover:scale-110 motion-reduce:group-hover:scale-100"
           />
         ) : (
           <div className="grid size-full place-items-center text-brand-300">
@@ -59,9 +60,9 @@ export function ProductGrid({ products, priorityCount = 0 }: Readonly<{ products
   return (
     <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
       {products.map((p, i) => (
-        <li key={p.id}>
+        <Reveal as="li" key={p.id} delay={(i % 4) * 80}>
           <ProductCard product={p} priority={i < priorityCount} />
-        </li>
+        </Reveal>
       ))}
     </ul>
   );
