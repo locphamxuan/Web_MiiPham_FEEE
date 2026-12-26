@@ -2,7 +2,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { Lock, Mail } from 'lucide-react';
-import { XqMark } from '@b2b/ui';
+import { Aurora, XqMark } from '@b2b/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -30,14 +30,15 @@ export default function LoginPage() {
   });
 
   return (
-    <main className="grid min-h-screen place-items-center bg-surface p-4">
-      <div className="w-full max-w-sm">
+    <main className="relative isolate grid min-h-screen place-items-center overflow-hidden bg-brand-900 p-4 text-white">
+      <Aurora />
+      <div className="w-full max-w-sm animate-rise">
         <div className="mb-6 flex flex-col items-center text-center">
-          <XqMark className="h-12 w-12 text-brand-700" />
+          <XqMark className="h-14 w-14 animate-float text-brand-600" />
           <h1 className="mt-3 text-xl font-semibold">Đăng nhập quản trị</h1>
-          <p className="text-sm text-muted">Dành cho nhân viên Công ty XQ</p>
+          <p className="text-sm text-brand-100">Dành cho nhân viên Công ty XQ</p>
         </div>
-        <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-card border border-line bg-white p-6 shadow-sm">
+        <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-card bg-white p-6 text-ink shadow-2xl shadow-brand-950/50">
           {error && <Alert tone="error">{error}</Alert>}
           <Field label="Email" htmlFor="email" error={formState.errors.email?.message}>
             <div className="relative">
@@ -51,7 +52,7 @@ export default function LoginPage() {
               <Input id="password" type="password" autoComplete="current-password" className="pl-9" aria-invalid={!!formState.errors.password} {...register('password')} />
             </div>
           </Field>
-          <Button type="submit" className="w-full" loading={formState.isSubmitting}>
+          <Button type="submit" className="sheen w-full" loading={formState.isSubmitting}>
             Đăng nhập
           </Button>
         </form>
