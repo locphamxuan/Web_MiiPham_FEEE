@@ -1,18 +1,17 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { PAYMENT_METHOD_LABEL } from '@b2b/shared';
+import { PAYMENT_METHOD_LABEL, PURCHASE_TYPE_LABEL } from '@b2b/shared';
 import type { Order } from '@/lib/types';
 import { joinAddress } from '@/lib/site';
 import { formatDate, formatVnd } from '@/lib/format';
 import { Card, CardTitle } from '@/components/ui/Card';
 import { OrderStatusBadge, PaymentStatusBadge } from './StatusBadges';
 import { StatusTimeline } from './StatusTimeline';
-import { BankTransferInfo } from './BankTransferInfo';
+import { OrderPayment } from './OrderPayment';
 
-export function OrderDetailView({ order }: Readonly<{ order: Order }>) {
+export function OrderDetailView({ order, token = order.accessToken }: Readonly<{ order: Order; token?: string }>) {
   const t = useTranslations('order');
-  const ts = useTranslations('success');
   const shippingPending = order.status === 'PENDING_CONFIRMATION';
   return (
     <div className="space-y-6">
@@ -21,7 +20,7 @@ export function OrderDetailView({ order }: Readonly<{ order: Order }>) {
           <div>
             <h1 className="text-xl font-bold text-ink sm:text-2xl">{t('title', { code: order.code })}</h1>
             <p className="mt-1 text-sm text-muted">
-              {t('createdAt')}: {formatDate(order.createdAt, true)}
+              {t('createdAt')}: {formatDate(order.createdAt, true)} · {PURCHASE_TYPE_LABEL[order.purchaseType]}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -35,13 +34,7 @@ export function OrderDetailView({ order }: Readonly<{ order: Order }>) {
         </div>
       </Card>
 
-      {order.payment && (
-        <Card>
-          <CardTitle>{t('payNow')}</CardTitle>
-          <BankTransferInfo bank={order.payment} amount={order.payment.amount} memo={order.payment.memo} qrUrl={order.payment.qrUrl} />
-        </Card>
-      )}
-      {!order.payment && order.paymentMethod === 'BANK_TRANSFER' && shippingPending && <p className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-800 ring-1 ring-amber-200">{ts('bankPending')}</p>}
+      <OrderPayment order={order} token={token} />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <Card>

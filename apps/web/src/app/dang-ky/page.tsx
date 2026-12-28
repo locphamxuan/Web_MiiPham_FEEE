@@ -5,7 +5,7 @@ import { AuthCard } from '@/components/auth/AuthCard';
 import { RegisterForm } from '@/components/auth/RegisterForm';
 import { safeNext } from '@/lib/safe-next';
 
-export const metadata: Metadata = { title: 'Đăng ký tài khoản', description: 'Đăng ký tài khoản mua sỉ mỹ phẩm miễn phí.' };
+export const metadata: Metadata = { title: 'Đăng ký tài khoản', description: 'Đăng ký tài khoản miễn phí để đặt hàng nhanh và theo dõi đơn.' };
 
 export default async function RegisterPage({ searchParams }: Readonly<{ searchParams: Promise<Record<string, string | string[] | undefined>> }>) {
   const [sp, t] = await Promise.all([searchParams, getTranslations('auth')]);

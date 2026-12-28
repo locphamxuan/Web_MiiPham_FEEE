@@ -62,7 +62,7 @@ export function OrderLookup() {
       </Card>
       {order && (
         <div aria-live="polite">
-          <OrderDetailView order={order} />
+          <OrderDetailView key={order.code} order={order} />
         </div>
       )}
     </div>

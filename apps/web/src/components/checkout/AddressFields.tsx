@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Input } from '@/components/ui/Field';
 import type { FieldErrors } from '@/lib/form';
+import { OptionCards } from './OptionCards';
 
 export interface ContactValue {
   fullName: string;
@@ -55,18 +56,12 @@ export function ShippingFields({ value, onChange, errors, prefix = 'shipping' }:
 export function PaymentMethodField({ value, onChange }: Readonly<{ value: 'BANK_TRANSFER' | 'COD'; onChange: (v: 'BANK_TRANSFER' | 'COD') => void }>) {
   const t = useTranslations('checkout');
   return (
-    <fieldset className="grid gap-3 sm:grid-cols-2">
-      <legend className="sr-only">{t('payment')}</legend>
-      {(['BANK_TRANSFER', 'COD'] as const).map((m) => (
-        <label
-          key={m}
-          className={`grid cursor-pointer grid-cols-[auto_1fr] gap-x-3 rounded-2xl border p-4 transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-400 ${value === m ? 'border-brand-500 bg-brand-50' : 'border-line bg-white hover:border-brand-300'}`}
-        >
-          <input type="radio" name="paymentMethod" value={m} checked={value === m} onChange={() => onChange(m)} className="row-span-2 mt-1 accent-brand-600" />
-          <span className="text-sm font-medium text-ink">{t(m)}</span>
-          <span className="mt-0.5 text-xs text-muted">{t(`${m}_desc`)}</span>
-        </label>
-      ))}
-    </fieldset>
+    <OptionCards
+      name="paymentMethod"
+      legend={t('payment')}
+      value={value}
+      onChange={onChange}
+      options={(['BANK_TRANSFER', 'COD'] as const).map((m) => ({ value: m, label: t(m), desc: t(`${m}_desc`) }))}
+    />
   );
 }

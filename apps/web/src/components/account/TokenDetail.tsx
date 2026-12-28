@@ -32,7 +32,7 @@ export function TokenDetail({ kind, code, token }: Readonly<{ kind: 'order' | 'r
   const renderContent = () => {
     if (error) return <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</p>;
     if (!data) return <Spinner label={tc('loading')} />;
-    if (kind === 'order') return <OrderDetailView order={data as Order} />;
+    if (kind === 'order') return <OrderDetailView order={data as Order} token={token} />;
     return <RfqDetailView rfq={data as Rfq} />;
   };
 
