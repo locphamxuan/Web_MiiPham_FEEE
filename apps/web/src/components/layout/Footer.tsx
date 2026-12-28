@@ -1,10 +1,9 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Camera, Mail, MapPin, Phone } from 'lucide-react';
-import { CONTACT, formatPhone } from '@/lib/contact';
+import { CONTACT, splitPhones, zaloContact } from '@/lib/contact';
 import { FacebookIcon, ZaloIcon } from '@/components/brand/SocialIcons';
-import { serverApi } from '@/lib/server-api';
-import type { StoreSettings } from '@/lib/types';
+import { getStoreSettings } from '@/lib/store-settings';
 import { POLICY_PAGES } from '@/lib/site';
 import { XqMark } from '@b2b/ui';
 
@@ -13,12 +12,14 @@ export async function Footer() {
     getTranslations('footer'),
     getTranslations('header'),
     getTranslations('common'),
-    serverApi<StoreSettings>('/store/settings', { revalidate: 300 }),
+    getStoreSettings(),
   ]);
   const company = settings?.company;
   const social = settings?.social;
+  const zalo = zaloContact(social?.zalo);
+  const phones = splitPhones(company?.phone);
   const socials = [
-    { href: social?.zalo || CONTACT.zaloUrl, label: `Zalo ${formatPhone(CONTACT.zaloPhone)}`, icon: <ZaloIcon className="size-9" /> },
+    { href: zalo.url, label: zalo.label, icon: <ZaloIcon className="size-9" /> },
     { href: social?.facebook || CONTACT.facebookUrl, label: 'Facebook', icon: <FacebookIcon className="size-9" /> },
     { href: social?.instagram, label: 'Instagram', icon: <Camera className="size-4" aria-hidden /> },
   ].filter((s) => s.href);
@@ -66,19 +67,19 @@ export async function Footer() {
                 </span>
               </li>
             )}
-            {company?.phone && (
-              <li className="flex gap-2">
+            {phones.map((p) => (
+              <li key={p.href} className="flex gap-2">
                 <Phone className="mt-0.5 size-4 shrink-0" aria-hidden />
-                <a href={`tel:${company.phone.replace(/\s/g, '')}`} className="hover:text-white">
+                <a href={p.href} className="tabular-nums hover:text-white">
                   <span className="sr-only">{t('phone')}: </span>
-                  {company.phone}
+                  {p.label}
                 </a>
               </li>
-            )}
+            ))}
             <li className="flex gap-2">
               <ZaloIcon className="mt-0.5 size-4 shrink-0 rounded" />
-              <a href={CONTACT.zaloUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white">
-                Zalo: <span className="tabular-nums">{formatPhone(CONTACT.zaloPhone)}</span>
+              <a href={zalo.url} target="_blank" rel="noopener noreferrer" className="tabular-nums hover:text-white">
+                {zalo.label}
               </a>
             </li>
             {company?.email && (

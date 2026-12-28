@@ -1,5 +1,5 @@
 /**
- * Công ty XQ monogram: an "X" of two strokes beside a "Q" ring with a tail, on a rounded square.
+ * XQ Beauty & Health monogram: an "X" of two strokes beside a "Q" ring with a tail, on a rounded square.
  * Pure SVG (no font dependency). The tile follows `currentColor`; the letters are white.
  * Decorative by default: next to the brand name it must stay silent for screen readers.
  */
