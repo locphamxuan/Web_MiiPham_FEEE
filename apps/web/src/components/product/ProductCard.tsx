@@ -10,7 +10,7 @@ import { StockBadge } from './StockBadge';
 export function ProductCard({ product, priority }: Readonly<{ product: ProductCardData; priority?: boolean }>) {
   const t = useTranslations('product');
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-card border border-line bg-white transition-[translate,border-color,box-shadow] duration-300 ease-soft hover:-translate-y-1.5 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-900/[0.07] motion-reduce:hover:translate-y-0">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-white transition-[translate,border-color,box-shadow] duration-300 ease-soft hover:-translate-y-1.5 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-900/[0.07] motion-reduce:hover:translate-y-0">
       <div className="sheen aspect-square bg-brand-50">
         {product.image ? (
           <Img
@@ -45,11 +45,8 @@ export function ProductCard({ product, priority }: Readonly<{ product: ProductCa
           </Link>
         </h3>
         <div className="mt-auto pt-3">
-          <Price value={product.priceFrom} prefix={product.priceFrom != null ? t('from') : undefined} size="md" />
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-            {product.minMoq != null && <span className="rounded-md bg-brand-50 px-1.5 py-0.5 font-medium text-brand-700">{t('moq', { moq: product.minMoq })}</span>}
-            {product.variantCount > 1 && <span>{t('variants', { count: product.variantCount })}</span>}
-          </div>
+          <Price value={product.priceFrom} prefix={product.priceFrom != null && product.variantCount > 1 ? t('from') : undefined} size="md" />
+          {product.variantCount > 1 && <p className="mt-1.5 text-xs text-muted">{t('variants', { count: product.variantCount })}</p>}
         </div>
       </div>
     </article>

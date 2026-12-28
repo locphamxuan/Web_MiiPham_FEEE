@@ -16,8 +16,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!brand) return { title: 'Không tìm thấy thương hiệu' };
   const origin = brand.origin ? ' (' + brand.origin + ')' : '';
   return {
-    title: `Thương hiệu ${brand.name} – giá sỉ`,
-    description: `Phân phối sỉ mỹ phẩm ${brand.name}${origin} chính hãng.`,
+    title: `Thương hiệu ${brand.name}`,
+    description: `Sản phẩm ${brand.name}${origin}: mua lẻ hoặc mua sỉ theo số lượng.`,
     alternates: { canonical: `/thuong-hieu/${slug}` },
   };
 }
