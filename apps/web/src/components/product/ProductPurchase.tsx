@@ -3,18 +3,18 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import { FileText, Info, ShoppingBag } from 'lucide-react';
+import { Boxes, Info, ShoppingBag, Zap } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { resolveUnitPrice } from '@b2b/shared';
-import type { ProductDetail, ProductVariant } from '@/lib/types';
+import type { ProductDetail } from '@/lib/types';
 import { useCart } from '@/providers/CartProvider';
 import { formatVnd, cn } from '@/lib/format';
 import { Button } from '@/components/ui/Button';
 import { QuantityInput } from './QuantityInput';
 import { StockBadge } from './StockBadge';
 
-/** Variant selector + tier table + MOQ-enforced quantity + add to cart / request quote. Price shown is a preview only. */
+/** Variant selector + wholesale price table + quantity + buy now / add to cart / wholesale. Price shown is a preview only. */
 export function ProductPurchase({ product }: Readonly<{ product: ProductDetail }>) {
   const t = useTranslations('product');
   const tc = useTranslations('common');
@@ -23,20 +23,14 @@ export function ProductPurchase({ product }: Readonly<{ product: ProductDetail }
   const variants = product.variants;
   const [variantId, setVariantId] = useState(variants[0]?.id);
   const variant = variants.find((v) => v.id === variantId) ?? variants[0];
-  const [qty, setQty] = useState(variant?.moq ?? 1);
+  const [qty, setQty] = useState(1);
 
-  const unitPrice = useMemo(() => (variant ? resolveUnitPrice({ basePrice: variant.basePrice, moq: variant.moq, tiers: variant.priceTiers }, qty) : null), [variant, qty]);
+  const unitPrice = useMemo(() => (variant ? resolveUnitPrice({ basePrice: variant.basePrice, tiers: variant.priceTiers }, qty) : null), [variant, qty]);
 
   if (!variant) return null;
-  const belowMoq = qty < variant.moq;
   const outOfStock = variant.stockStatus === 'OUT_OF_STOCK';
   const priceOnRequest = variant.basePrice == null;
-  const canAdd = !belowMoq && !outOfStock && !priceOnRequest;
-
-  const selectVariant = (v: ProductVariant) => {
-    setVariantId(v.id);
-    setQty((q) => Math.max(q, v.moq));
-  };
+  const canAdd = !outOfStock && !priceOnRequest;
 
   const toCart = () => ({
     variantId: variant.id,
@@ -47,23 +41,16 @@ export function ProductPurchase({ product }: Readonly<{ product: ProductDetail }
     image: product.images[0]?.url ?? product.image?.url ?? null,
   });
 
-  const addToCart = () => {
-    if (belowMoq) return toast.error(t('belowMoq', { moq: variant.moq }));
-    add(toCart());
-    toast.success(t('added'), { action: { label: t('viewCart'), onClick: () => router.push('/gio-hang') } });
+  /** Adds the selection, then calls `next`; a full cart (cookie limit) stops here. */
+  const addThen = (next: () => void) => {
+    if (add(toCart())) next();
+    else toast.error(t('cartFull'));
   };
+  const addToCart = () => addThen(() => toast.success(t('added'), { action: { label: t('viewCart'), onClick: () => router.push('/gio-hang') } }));
+  const checkout = (mode: 'retail' | 'wholesale' | 'zalo') => addThen(() => router.push(`/thanh-toan?mode=${mode}`));
 
-  const requestQuote = () => {
-    if (belowMoq) return toast.error(t('belowMoq', { moq: variant.moq }));
-    add(toCart());
-    router.push('/thanh-toan?mode=rfq');
-  };
-
-  const priceable = { basePrice: variant.basePrice, moq: variant.moq, tiers: variant.priceTiers };
-  const tiers = [
-    { minQty: variant.moq, unitPrice: resolveUnitPrice(priceable, variant.moq) },
-    ...variant.priceTiers.filter((x) => x.minQty > variant.moq).sort((a, b) => a.minQty - b.minQty),
-  ];
+  const retailTier = { minQty: 1, unitPrice: variant.basePrice };
+  const tiers = [retailTier, ...variant.priceTiers.filter((x) => x.minQty > 1).sort((a, b) => a.minQty - b.minQty)];
   const activeTier = [...tiers].reverse().find((x) => qty >= x.minQty);
 
   return (
@@ -81,7 +68,7 @@ export function ProductPurchase({ product }: Readonly<{ product: ProductDetail }
                   v.stockStatus === 'OUT_OF_STOCK' && 'opacity-60',
                 )}
               >
-                <input type="radio" name="variant" value={v.id} checked={v.id === variant.id} onChange={() => selectVariant(v)} className="sr-only" />
+                <input type="radio" name="variant" value={v.id} checked={v.id === variant.id} onChange={() => setVariantId(v.id)} className="sr-only" />
                 {v.name}
               </label>
             ))}
@@ -94,7 +81,6 @@ export function ProductPurchase({ product }: Readonly<{ product: ProductDetail }
           {t('sku')}: <span className="font-medium text-ink">{variant.sku}</span>
         </span>
         <StockBadge status={variant.stockStatus} />
-        <span className="rounded-md bg-brand-50 px-2 py-0.5 font-medium text-brand-700">{t('moqLong', { moq: variant.moq, unit: variant.unit })}</span>
       </div>
 
       <div className="rounded-2xl bg-brand-50/60 p-5 ring-1 ring-line">
@@ -121,7 +107,7 @@ export function ProductPurchase({ product }: Readonly<{ product: ProductDetail }
               <tbody>
                 {tiers.map((tier) => (
                   <tr key={tier.minQty} className={cn('border-t border-line bg-white transition-colors duration-300', activeTier?.minQty === tier.minQty && 'bg-brand-50 font-semibold text-brand-800')}>
-                    <td className="px-3 py-2">{t('tierFrom', { qty: tier.minQty, unit: variant.unit })}</td>
+                    <td className="px-3 py-2">{tier.minQty === 1 ? t('tierRetail') : t('tierFrom', { qty: tier.minQty, unit: variant.unit })}</td>
                     <td className="px-3 py-2 text-right">{tier.unitPrice == null ? tc('contactPrice') : formatVnd(tier.unitPrice)}</td>
                   </tr>
                 ))}
@@ -136,32 +122,31 @@ export function ProductPurchase({ product }: Readonly<{ product: ProductDetail }
           <label htmlFor="qty" className="text-sm font-medium text-ink">
             {t('quantity')}
           </label>
-          <QuantityInput id="qty" value={qty} onChange={setQty} min={variant.moq} invalid={belowMoq} />
-          {unitPrice != null && !belowMoq && (
+          <QuantityInput id="qty" value={qty} onChange={setQty} />
+          {unitPrice != null && (
             <p className="text-sm text-muted">
               {t('lineTotal')}: <span className="font-semibold tabular-nums text-ink">{formatVnd(unitPrice * qty)}</span>
             </p>
           )}
         </div>
-        {belowMoq && (
-          <p className="text-sm text-red-600" role="alert">
-            {t('belowMoq', { moq: variant.moq })}
-          </p>
-        )}
         {outOfStock && <p className="text-sm text-amber-700">{t('outOfStock')}</p>}
         {priceOnRequest && <p className="text-sm text-amber-700">{t('priceOnRequest')}</p>}
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Button size="lg" className="flex-1" onClick={addToCart} disabled={!canAdd}>
+        <Button size="lg" variant="outline" className="flex-1" onClick={addToCart} disabled={!canAdd}>
           <ShoppingBag className="size-5" aria-hidden />
           {t('addToCart')}
         </Button>
-        <Button size="lg" variant="outline" className="flex-1" onClick={requestQuote} disabled={belowMoq}>
-          <FileText className="size-5" aria-hidden />
-          {t('requestQuote')}
+        <Button size="lg" className="flex-1" onClick={() => checkout('retail')} disabled={!canAdd}>
+          <Zap className="size-5" aria-hidden />
+          {t('buyNow')}
         </Button>
       </div>
+      <Button size="lg" variant="secondary" className="w-full" onClick={() => checkout(canAdd ? 'wholesale' : 'zalo')}>
+        <Boxes className="size-5" aria-hidden />
+        {canAdd ? t('buyWholesale') : t('askZalo')}
+      </Button>
       <p className="flex items-start gap-2 text-xs text-muted">
         <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
         {t('previewNote')}{' '}

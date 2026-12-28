@@ -3,10 +3,12 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { serverApi } from '@/lib/server-api';
 import type { Post } from '@/lib/types';
-import { SITE_URL } from '@/lib/site';
+import { POST_TOPIC_LABEL } from '@b2b/shared';
+import { NEWS_TOPICS, SITE_URL } from '@/lib/site';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { RichText } from '@/components/ui/RichText';
 import { Img } from '@/components/ui/Img';
+import { LinkButton } from '@/components/ui/Button';
 import { formatDate } from '@/lib/format';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -28,6 +30,7 @@ export default async function PostPage({ params }: Readonly<Props>) {
   const { slug } = await params;
   const [post, t, tc] = await Promise.all([getPost(slug), getTranslations('cms'), getTranslations('common')]);
   if (!post) notFound();
+  const topic = NEWS_TOPICS.find((x) => x.topic === post.topic);
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -52,6 +55,14 @@ export default async function PostPage({ params }: Readonly<Props>) {
         )}
         {post.excerpt && <p className="mt-6 text-lg leading-relaxed text-ink/80">{post.excerpt}</p>}
         <RichText html={post.content} className="mt-6" />
+        {topic && (
+          <div className="mt-10 flex flex-wrap gap-3 border-t border-line pt-6">
+            <LinkButton href={`/danh-muc/${topic.slug}`}>{t('topicProducts', { topic: POST_TOPIC_LABEL[topic.topic] })}</LinkButton>
+            <LinkButton href={`/tin-tuc?chu-de=${topic.slug}`} variant="outline">
+              {t('topicPosts')}
+            </LinkButton>
+          </div>
+        )}
       </article>
     </div>
   );

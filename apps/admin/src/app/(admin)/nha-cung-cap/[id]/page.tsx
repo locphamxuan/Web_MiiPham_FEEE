@@ -193,7 +193,7 @@ export default function SupplierDetailPage() {
                   ),
                 },
                 { key: 'cost', header: 'Giá nhập', render: (i) => <span className="font-medium tabular-nums">{formatVnd(i.costPrice)}</span> },
-                { key: 'sell', header: 'Giá bán sỉ', render: (i) => <span className="text-muted tabular-nums">{formatVnd(i.variant?.basePrice)}</span> },
+                { key: 'sell', header: 'Giá bán lẻ', render: (i) => <span className="text-muted tabular-nums">{formatVnd(i.variant?.basePrice)}</span> },
                 {
                   key: 'margin',
                   header: 'Biên LN',

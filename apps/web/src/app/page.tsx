@@ -4,7 +4,7 @@ import type { Banner, Brand, CategoryNode, Paginated, PostSummary, ProductCard }
 import { Reveal } from '@b2b/ui';
 import { BrandMarquee } from '@/components/home/BrandMarquee';
 import { HeroCarousel } from '@/components/home/HeroCarousel';
-import { CategoryCircles, HeroFallback, QuoteCta, ValueStrip } from '@/components/home/HomeSections';
+import { CategoryCards, HeroFallback, QuoteCta, ValueStrip } from '@/components/home/HomeSections';
 import { PostCard } from '@/components/post/PostCard';
 import { ProductGrid } from '@/components/product/ProductCard';
 import { SectionHeading } from '@/components/ui/SectionHeading';
@@ -39,7 +39,7 @@ export default async function HomePage() {
       {cats.length > 0 && (
         <section>
           <SectionHeading eyebrow={t('eyebrowCategories')} title={t('featuredCategories')} href="/san-pham" linkLabel={tc('viewAll')} />
-          <CategoryCircles categories={cats} />
+          <CategoryCards categories={cats} />
         </section>
       )}
 

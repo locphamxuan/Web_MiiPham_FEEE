@@ -27,8 +27,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const cat = path?.at(-1);
   if (!cat) return { title: 'Không tìm thấy danh mục' };
   return {
-    title: `${cat.name} giá sỉ`,
-    description: cat.description ?? `Mua sỉ ${cat.name} chính hãng – giá theo số lượng, MOQ rõ ràng, báo giá riêng cho đơn lớn.`,
+    title: cat.name,
+    description: cat.description ?? `${cat.name}: mua lẻ từ 1 sản phẩm, giá sỉ theo số lượng, giao hàng toàn quốc.`,
     alternates: { canonical: `/danh-muc/${slug}` },
   };
 }

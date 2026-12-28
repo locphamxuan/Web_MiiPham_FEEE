@@ -1,5 +1,5 @@
 // Response shapes of the store API (see apps/api/src/modules/**/store controllers + public mappers).
-import type { OrderStatus, PaymentMethod, PaymentStatus, QuoteStatus, RfqStatus, StockStatus } from '@b2b/shared';
+import type { OrderStatus, PaymentMethod, PaymentStatus, PostTopic, PurchaseType, QuoteStatus, RfqStatus, StockStatus } from '@b2b/shared';
 
 export interface Paginated<T> {
   items: T[];
@@ -34,10 +34,16 @@ export interface ProductCard {
   brand: { name: string; slug: string } | null;
   category: { name: string; slug: string };
   priceFrom: number | null;
-  minMoq: number | null;
   variantCount: number;
   stockStatus: StockStatus;
   isFeatured: boolean;
+}
+
+/** One filter group of the product listing with the number of products per value. */
+export interface Facet {
+  key: string;
+  label: string;
+  values: { value: string; count: number }[];
 }
 
 export interface ProductVariant {
@@ -46,7 +52,6 @@ export interface ProductVariant {
   name: string;
   unit: string;
   basePrice: number | null;
-  moq: number;
   priceTiers: { minQty: number; unitPrice: number }[];
   stockStatus: StockStatus;
 }
@@ -87,6 +92,7 @@ export interface PostSummary {
   title: string;
   excerpt: string | null;
   coverUrl: string | null;
+  topic: PostTopic | null;
   publishedAt: string | null;
 }
 
@@ -98,8 +104,6 @@ export interface Post extends PostSummary {
 export interface StoreSettings {
   company?: { name: string; phone: string; email: string; address: string; taxCode: string };
   social?: { facebook: string; instagram: string; zalo: string };
-  /** Not exposed by the API today (PUBLIC_SETTING_KEYS = company, social) – used when available. */
-  bank?: BankInfo;
 }
 
 export interface BankInfo {
@@ -109,7 +113,7 @@ export interface BankInfo {
   accountName: string;
 }
 
-export type LineProblem = 'NOT_AVAILABLE' | 'BELOW_MOQ' | 'PRICE_ON_REQUEST' | 'OUT_OF_STOCK';
+export type LineProblem = 'NOT_AVAILABLE' | 'PRICE_ON_REQUEST' | 'OUT_OF_STOCK';
 
 export interface PricedLine {
   variantId: string;
@@ -120,7 +124,6 @@ export interface PricedLine {
   sku: string;
   image: string | null;
   qty: number;
-  moq: number;
   unitPrice: number | null;
   lineTotal: number | null;
   stockStatus: StockStatus;
@@ -148,6 +151,9 @@ export interface Order {
   status: OrderStatus;
   paymentStatus: PaymentStatus;
   paymentMethod: PaymentMethod;
+  purchaseType: PurchaseType;
+  /** When the customer pressed "Tôi đã chuyển khoản" for the amount still due. */
+  transferReportedAt: string | null;
   source: string;
   fullName: string;
   phone: string;

@@ -85,7 +85,6 @@ const variantToForm = (v: Variant): VariantForm => ({
   name: v.name,
   barcode: v.barcode ?? '',
   basePrice: v.basePrice,
-  moq: v.moq,
   unit: v.unit,
   weightGram: v.weightGram,
   lowStockThreshold: v.lowStockThreshold,
@@ -337,8 +336,8 @@ function ProductFormView({ product }: Readonly<{ product?: Product }>) {
           {isNew && (
             <Card>
               <CardHeader
-                title="Biến thể & giá sỉ"
-                description="Mỗi quy cách/dung tích là một biến thể có SKU, giá, MOQ và bậc giá riêng"
+                title="Biến thể & giá"
+                description="Mỗi quy cách/dung tích là một biến thể có SKU, giá bán lẻ và giá sỉ riêng"
                 actions={
                   <Button size="sm" variant="secondary" onClick={() => setVariantEdit({ index: -1, initial: emptyVariant() })}>
                     <Plus className="h-3.5 w-3.5" /> Thêm biến thể
@@ -352,9 +351,9 @@ function ProductFormView({ product }: Readonly<{ product?: Product }>) {
                 columns={[
                   { key: 'sku', header: 'SKU', render: (r) => <span className="font-medium uppercase">{r.sku}</span> },
                   { key: 'n', header: 'Quy cách', render: (r) => r.name },
-                  { key: 'p', header: 'Giá sỉ', render: (r) => (r.basePrice == null ? <Badge>Liên hệ</Badge> : formatVnd(r.basePrice)) },
-                  { key: 'm', header: 'MOQ', render: (r) => `${r.moq} ${r.unit}` },
-                  { key: 't', header: 'Bậc giá', render: (r) => r.priceTiers.length || '—' },
+                  { key: 'p', header: 'Giá bán lẻ', render: (r) => (r.basePrice == null ? <Badge>Liên hệ</Badge> : formatVnd(r.basePrice)) },
+                  { key: 'm', header: 'Đơn vị', render: (r) => r.unit },
+                  { key: 't', header: 'Mức giá sỉ', render: (r) => r.priceTiers.length || '—' },
                   {
                     key: 'a',
                     header: '',
@@ -532,7 +531,7 @@ function VariantsPanel({ product }: Readonly<{ product: Product }>) {
   return (
     <Card className="mt-5">
       <CardHeader
-        title="Biến thể & giá sỉ"
+        title="Biến thể & giá"
         description="Lưu ngay khi bấm Lưu biến thể. Mọi thay đổi giá được ghi nhật ký."
         actions={
           canPrice && (
@@ -548,11 +547,11 @@ function VariantsPanel({ product }: Readonly<{ product: Product }>) {
         columns={[
           { key: 'sku', header: 'SKU', render: (v) => <span className="font-medium">{v.sku}</span> },
           { key: 'name', header: 'Quy cách', render: (v) => v.name },
-          { key: 'price', header: 'Giá sỉ', render: (v) => (v.basePrice == null ? <Badge>Liên hệ</Badge> : <span className="tabular-nums">{formatVnd(v.basePrice)}</span>) },
-          { key: 'moq', header: 'MOQ', render: (v) => `${v.moq} ${v.unit}` },
+          { key: 'price', header: 'Giá bán lẻ', render: (v) => (v.basePrice == null ? <Badge>Liên hệ</Badge> : <span className="tabular-nums">{formatVnd(v.basePrice)}</span>) },
+          { key: 'unit', header: 'Đơn vị', render: (v) => v.unit },
           {
             key: 'tiers',
-            header: 'Bậc giá',
+            header: 'Giá sỉ',
             render: (v) =>
               v.priceTiers.length ? (
                 <div className="flex flex-wrap gap-1">

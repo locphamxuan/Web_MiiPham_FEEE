@@ -8,7 +8,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const q = typeof sp.q === 'string' ? sp.q : undefined;
   return {
     title: q ? t('searchResults', { q }) : t('title'),
-    description: 'Danh sách mỹ phẩm sỉ chính hãng: giá sỉ theo số lượng, MOQ rõ ràng, báo giá riêng cho đơn lớn.',
+    description: 'Mỹ phẩm, thực phẩm chức năng và sâm Hàn Quốc: mua lẻ từ 1 sản phẩm, giá sỉ theo số lượng.',
     alternates: { canonical: '/san-pham' },
     robots: q ? { index: false, follow: true } : undefined,
   };

@@ -1,4 +1,5 @@
 // Static storefront configuration.
+import type { PostTopic } from '@b2b/shared';
 
 /**
  * Static CMS pages linked from the footer. The API has no public "list pages" endpoint,
@@ -17,11 +18,15 @@ export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:30
 export const PRODUCT_SORTS = ['newest', 'price_asc', 'price_desc', 'name'] as const;
 export type ProductSort = (typeof PRODUCT_SORTS)[number];
 
-export function vietQrUrl(bank: { bankBin: string; accountNo: string; accountName: string }, amount: number | null, memo: string) {
-  const q = new URLSearchParams({ addInfo: memo, accountName: bank.accountName });
-  if (amount && amount > 0) q.set('amount', String(amount));
-  return `https://img.vietqr.io/image/${bank.bankBin}-${bank.accountNo}-compact2.png?${q}`;
-}
+/** Attribute filters of the product listing (GET /store/products/facets). Values are joined with "|" in the URL. */
+export const FACET_KEYS = ['need', 'skin', 'nutrient', 'form', 'age', 'origin'] as const;
+
+/** News topics; each slug is also the slug of the matching product category. */
+export const NEWS_TOPICS = [
+  { slug: 'my-pham', topic: 'COSMETICS' },
+  { slug: 'thuc-pham-chuc-nang', topic: 'SUPPLEMENTS' },
+  { slug: 'sam-han-quoc', topic: 'GINSENG' },
+] as const satisfies readonly { slug: string; topic: PostTopic }[];
 
 /** Joins a shipping address into one line. */
 export const joinAddress = (a: { address?: string | null; ward?: string | null; district?: string | null; province?: string | null }) =>

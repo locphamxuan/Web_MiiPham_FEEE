@@ -17,7 +17,7 @@ export default async function OrderPage({ params, searchParams }: Readonly<{ par
   return (
     <div className="container-page max-w-5xl pt-8">
       {order ? (
-        <OrderDetailView order={order} />
+        <OrderDetailView order={order} token={token} />
       ) : (
         <EmptyState icon={<PackageX className="size-6" />} title={t('notFound')} action={<LinkButton href="/tra-cuu-don-hang">{t('lookupTitle')}</LinkButton>} />
       )}

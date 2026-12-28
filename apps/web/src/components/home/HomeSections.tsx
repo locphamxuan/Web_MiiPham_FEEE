@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { BadgeCheck, Check, FileText, Layers, PackageCheck } from 'lucide-react';
+import { BadgeCheck, Check, Layers, MessageCircle, ShoppingBag } from 'lucide-react';
 import { Aurora, Reveal, XqMark } from '@b2b/ui';
-import { CONTACT } from '@/lib/contact';
+import { getZalo } from '@/lib/store-settings';
 import type { CategoryNode } from '@/lib/types';
 import { ZaloIcon } from '@/components/brand/SocialIcons';
 import { LinkButton, buttonClass } from '@/components/ui/Button';
@@ -37,13 +37,13 @@ export async function HeroFallback() {
   );
 }
 
-/** Four selling points of the wholesale channel, right under the hero. */
+/** Four selling points right under the hero. */
 export async function ValueStrip() {
   const t = await getTranslations('home');
   const values = [
-    { icon: PackageCheck, title: t('valueMoqTitle'), desc: t('valueMoqDesc') },
+    { icon: ShoppingBag, title: t('valueRetailTitle'), desc: t('valueRetailDesc') },
     { icon: Layers, title: t('valueTierTitle'), desc: t('valueTierDesc') },
-    { icon: FileText, title: t('valueQuoteTitle'), desc: t('valueQuoteDesc') },
+    { icon: MessageCircle, title: t('valueZaloTitle'), desc: t('valueZaloDesc') },
     { icon: BadgeCheck, title: t('valueGenuineTitle'), desc: t('valueGenuineDesc') },
   ];
   return (
@@ -69,30 +69,43 @@ export async function ValueStrip() {
   );
 }
 
-export function CategoryCircles({ categories }: Readonly<{ categories: CategoryNode[] }>) {
+/** Main product groups with shortcuts to their sub-categories. */
+export function CategoryCards({ categories }: Readonly<{ categories: CategoryNode[] }>) {
   return (
-    <ul className="grid grid-cols-3 gap-x-3 gap-y-6 sm:gap-x-5 md:grid-cols-4 lg:grid-cols-6">
+    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {categories.map((c, i) => (
-        <Reveal as="li" key={c.slug} delay={(i % 6) * 70}>
-          <Link href={`/danh-muc/${c.slug}`} className="group block rounded-card text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-400">
-            <div className="relative mx-auto aspect-square overflow-hidden rounded-full border-4 border-white bg-brand-100 shadow-sm ring-1 ring-line transition-[box-shadow,translate] duration-300 ease-spring group-hover:-translate-y-1.5 group-hover:shadow-xl group-hover:shadow-brand-900/15 group-hover:ring-2 group-hover:ring-gold-400">
-              {c.imageUrl ? (
-                <Img src={c.imageUrl} alt="" fill sizes="160px" className="object-cover transition-transform duration-500 group-hover:scale-110" />
-              ) : (
-                <span className="grid size-full place-items-center text-2xl font-bold text-brand-400">{c.name.charAt(0)}</span>
+        <Reveal as="li" key={c.slug} delay={(i % 3) * 90}>
+          <article className="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-white transition-[translate,box-shadow] duration-300 ease-soft hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-900/[0.07]">
+            <Link href={`/danh-muc/${c.slug}`} className="block focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-400">
+              <div className="relative aspect-[16/9] overflow-hidden bg-brand-100">
+                {c.imageUrl && <Img src={c.imageUrl} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />}
+              </div>
+              <h3 className="px-5 pt-5 text-lg font-semibold text-ink group-hover:text-brand-700">{c.name}</h3>
+            </Link>
+            <div className="flex flex-1 flex-col px-5 pb-5">
+              {c.description && <p className="mt-1.5 text-sm leading-relaxed text-muted">{c.description}</p>}
+              {c.children.length > 0 && (
+                <ul className="mt-4 flex flex-wrap gap-2">
+                  {c.children.slice(0, 5).map((s) => (
+                    <li key={s.slug}>
+                      <Link href={`/danh-muc/${s.slug}`} className="block rounded-full border border-line px-3 py-1.5 text-xs text-ink transition-colors hover:border-brand-300 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-brand-400">
+                        {s.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
-            <p className="mt-3 line-clamp-2 text-sm font-medium text-ink group-hover:text-brand-700">{c.name}</p>
-          </Link>
+          </article>
         </Reveal>
       ))}
     </ul>
   );
 }
 
-/** Call to action for large orders: request a quote or talk to sales on Zalo. */
+/** Call to action for large orders: browse products or talk to sales on Zalo. */
 export async function QuoteCta() {
-  const t = await getTranslations('home');
+  const [t, zalo] = await Promise.all([getTranslations('home'), getZalo()]);
   const points = [t('ctaPointTier'), t('ctaPointFast'), t('ctaPointInvoice')];
   return (
     <Reveal as="section" className="relative isolate overflow-hidden rounded-[1.75rem] bg-brand-900 px-6 py-12 text-white sm:px-12 sm:py-14">
@@ -115,7 +128,7 @@ export async function QuoteCta() {
           <LinkButton href="/san-pham" size="lg" variant="light" className="sheen">
             {t('ctaButton')}
           </LinkButton>
-          <a href={CONTACT.zaloUrl} target="_blank" rel="noopener noreferrer" className={buttonClass('onDark', 'lg')}>
+          <a href={zalo.url} target="_blank" rel="noopener noreferrer" className={buttonClass('onDark', 'lg')}>
             <ZaloIcon className="size-6 rounded-md" />
             {t('ctaZalo')}
           </a>

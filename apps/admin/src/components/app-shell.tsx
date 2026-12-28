@@ -78,7 +78,7 @@ function Brand({ collapsed }: Readonly<{ collapsed: boolean }>) {
       <XqMark className="h-8 w-8 text-brand-600" />
       {!collapsed && (
         <span className="leading-tight">
-          <span className="block text-sm font-semibold" translate="no">Công ty XQ</span>
+          <span className="block text-sm font-semibold" translate="no">XQ Beauty &amp; Health</span>
           <span className="block text-[10px] text-brand-200">Quản trị nội bộ</span>
         </span>
       )}

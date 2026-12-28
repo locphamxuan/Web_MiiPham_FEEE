@@ -10,7 +10,7 @@ import type { CategoryNode } from '@/lib/types';
 import { useAuth } from '@/providers/AuthProvider';
 import { cn } from '@/lib/format';
 
-export function MobileMenu({ categories, phone }: Readonly<{ categories: CategoryNode[]; phone?: string }>) {
+export function MobileMenu({ categories, phones }: Readonly<{ categories: CategoryNode[]; phones: { label: string; href: string }[] }>) {
   const t = useTranslations('header');
   const tc = useTranslations('common');
   const [open, setOpen] = useState(false);
@@ -113,10 +113,14 @@ export function MobileMenu({ categories, phone }: Readonly<{ categories: Categor
                 </>
               )}
             </nav>
-            {phone && (
-              <a href={`tel:${phone.replace(/\s/g, '')}`} className="m-3 flex items-center justify-center gap-2 rounded-full bg-brand-50 py-3 text-sm font-medium text-brand-700">
-                <Phone className="size-4" aria-hidden /> {t('hotline', { phone })}
-              </a>
+            {phones.length > 0 && (
+              <div className="space-y-2 p-3">
+                {phones.map((p) => (
+                  <a key={p.href} href={p.href} className="flex items-center justify-center gap-2 rounded-full bg-brand-50 py-3 text-sm font-medium tabular-nums text-brand-700">
+                    <Phone className="size-4" aria-hidden /> {t('hotline')} {p.label}
+                  </a>
+                ))}
+              </div>
             )}
           </div>
         </dialog>,

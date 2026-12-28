@@ -15,9 +15,9 @@ const font = Be_Vietnam_Pro({ subsets: ['vietnamese', 'latin'], weight: ['400', 
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: 'Công ty XQ – Phân phối mỹ phẩm sỉ', template: '%s | Công ty XQ' },
-  description: 'Nền tảng phân phối mỹ phẩm sỉ chính hãng cho spa, salon, cửa hàng và đại lý.',
-  openGraph: { type: 'website', locale: 'vi_VN', siteName: 'Công ty XQ' },
+  title: { default: 'XQ Beauty & Health – Mỹ phẩm, thực phẩm chức năng, sâm Hàn Quốc', template: '%s | XQ Beauty & Health' },
+  description: 'Mỹ phẩm, thực phẩm chức năng và sâm Hàn Quốc. Mua lẻ từ 1 sản phẩm, giá sỉ cho spa, cửa hàng và đại lý.',
+  openGraph: { type: 'website', locale: 'vi_VN', siteName: 'XQ Beauty & Health' },
 };
 
 export const viewport: Viewport = { themeColor: '#ffffff' };
