@@ -6,7 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { Permission } from '@b2b/shared';
+import { Permission, POST_TOPIC_LABEL, PostTopic } from '@b2b/shared';
 import { RequirePerm } from '@/components/forbidden';
 import { ImageField } from '@/components/media-picker';
 import { RichTextEditor } from '@/components/rich-text-editor';
@@ -24,6 +24,7 @@ const schema = z.object({
   excerpt: z.string().trim().max(500),
   content: z.string().max(200_000),
   coverUrl: z.string().nullable(),
+  topic: z.enum(PostTopic).or(z.literal('')),
   status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']),
 });
 type FormValues = z.infer<typeof schema>;
@@ -34,6 +35,7 @@ const toForm = (p?: CmsPost): FormValues => ({
   excerpt: p?.excerpt ?? '',
   content: p?.content ?? '',
   coverUrl: p?.coverUrl ?? null,
+  topic: p?.topic ?? '',
   status: p?.status ?? 'DRAFT',
 });
 
@@ -44,7 +46,7 @@ function Editor({ post }: Readonly<{ post?: CmsPost }>) {
   const { register, handleSubmit, control, formState, watch, reset } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: toForm(post) });
   const save = useMut(
     (v: FormValues) => {
-      const body = { ...v, slug: v.slug || undefined, excerpt: nullify(v.excerpt), coverUrl: v.coverUrl || null };
+      const body = { ...v, slug: v.slug || undefined, excerpt: nullify(v.excerpt), coverUrl: v.coverUrl || null, topic: v.topic || null };
       return post ? api<CmsPost>(`/admin/cms/posts/${post.id}`, { method: 'PATCH', body }) : api<CmsPost>('/admin/cms/posts', { method: 'POST', body });
     },
     {
@@ -99,6 +101,16 @@ function Editor({ post }: Readonly<{ post?: CmsPost }>) {
                   <option value="DRAFT">Nháp</option>
                   <option value="PUBLISHED">Đã xuất bản</option>
                   <option value="ARCHIVED">Lưu trữ</option>
+                </Select>
+              </Field>
+              <Field label="Chủ đề" hint="Dùng để lọc bài ở trang Tin tức">
+                <Select {...register('topic')}>
+                  <option value="">Không chọn</option>
+                  {Object.entries(POST_TOPIC_LABEL).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
                 </Select>
               </Field>
               <Field label="Đường dẫn" error={e.slug?.message} hint="Để trống để tạo tự động từ tiêu đề">

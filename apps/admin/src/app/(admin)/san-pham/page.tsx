@@ -44,7 +44,7 @@ export default function ProductsPage() {
     <RequirePerm perm={Permission.CatalogRead}>
       <PageHeader
         title="Sản phẩm"
-        description="Danh mục sản phẩm, biến thể và giá sỉ"
+        description="Danh mục sản phẩm, biến thể, giá lẻ và giá sỉ"
         actions={
           can(Permission.CatalogWrite, Permission.PricingWrite) && (
             <LinkButton href="/san-pham/moi">

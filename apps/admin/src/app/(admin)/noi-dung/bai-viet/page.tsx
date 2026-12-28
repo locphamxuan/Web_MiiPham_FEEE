@@ -3,7 +3,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Newspaper, Plus, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Permission } from '@b2b/shared';
+import { Permission, POST_TOPIC_LABEL } from '@b2b/shared';
 import { RequirePerm } from '@/components/forbidden';
 import { Button, Card, ConfirmDialog, DataTable, EmptyState, LinkButton, PageHeader, Pagination, StatusBadge, Switch } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -26,7 +26,7 @@ export default function PostsPage() {
     <RequirePerm perm={Permission.CmsWrite}>
       <PageHeader
         title="Bài viết"
-        description="Tin tức, kiến thức sản phẩm, hướng dẫn kinh doanh mỹ phẩm"
+        description="Tin tức, kiến thức về mỹ phẩm, thực phẩm chức năng và sâm Hàn Quốc"
         actions={
           <LinkButton href="/noi-dung/bai-viet/moi">
             <Plus className="h-4 w-4" /> Viết bài
@@ -59,6 +59,7 @@ export default function PostsPage() {
                 </div>
               ),
             },
+            { key: 'topic', header: 'Chủ đề', render: (p) => <span className="text-xs">{p.topic ? POST_TOPIC_LABEL[p.topic] : '—'}</span> },
             { key: 's', header: 'Trạng thái', render: (p) => <StatusBadge kind="content" status={p.status} /> },
             { key: 'pub', header: 'Xuất bản lúc', render: (p) => <span className="text-xs text-muted">{formatDate(p.publishedAt, true)}</span> },
             { key: 'u', header: 'Cập nhật', render: (p) => <span className="text-xs text-muted">{formatDate(p.updatedAt, true)}</span> },

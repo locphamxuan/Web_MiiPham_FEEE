@@ -11,9 +11,8 @@ import { formatVnd } from '@/lib/format';
 export const TIER_ERRORS: Record<string, string> = {
   DUPLICATE_MIN_QTY: 'Bậc giá bị trùng số lượng',
   NON_DECREASING_PRICE: 'Giá ở bậc số lượng cao hơn phải thấp hơn',
-  TIER_BELOW_MOQ: 'Số lượng của bậc giá phải ≥ MOQ',
   INVALID_VALUE: 'Giá trị bậc giá không hợp lệ',
-  TIER_NOT_CHEAPER_THAN_BASE: 'Giá bậc phải thấp hơn giá cơ bản',
+  TIER_NOT_CHEAPER_THAN_BASE: 'Giá sỉ phải thấp hơn giá bán lẻ',
 };
 
 const int = (msg = 'Nhập số nguyên ≥ 0') => z.number({ error: msg }).int(msg).nonnegative(msg);
@@ -24,24 +23,23 @@ export const variantFormSchema = z
     name: z.string().trim().min(1, 'Nhập quy cách / dung tích').max(120),
     barcode: z.string().trim().max(64),
     basePrice: int().nullable(),
-    moq: z.number({ error: 'Nhập MOQ' }).int().positive('MOQ phải ≥ 1'),
     unit: z.string().trim().min(1, 'Nhập đơn vị').max(30),
     weightGram: int().nullable(),
     lowStockThreshold: int(),
     allowBackorder: z.boolean(),
     isActive: z.boolean(),
     sortOrder: z.number({ error: 'Nhập số' }).int(),
-    priceTiers: z.array(z.object({ minQty: z.number({ error: 'Nhập số lượng' }).int().positive('≥ 1'), unitPrice: int('Nhập giá') })).max(20),
+    priceTiers: z.array(z.object({ minQty: z.number({ error: 'Nhập số lượng' }).int().min(2, 'Từ 2 trở lên'), unitPrice: int('Nhập giá') })).max(20),
   })
   .superRefine((v, ctx) => {
     if (v.basePrice == null && v.priceTiers.length) ctx.addIssue({ code: 'custom', path: ['priceTiers'], message: 'Biến thể "liên hệ giá" không thể có bậc giá' });
-    const err = validatePriceTiers({ basePrice: v.basePrice, moq: v.moq, tiers: v.priceTiers });
+    const err = validatePriceTiers({ basePrice: v.basePrice, tiers: v.priceTiers });
     if (err) ctx.addIssue({ code: 'custom', path: ['priceTiers'], message: TIER_ERRORS[err] });
   });
 export type VariantForm = z.infer<typeof variantFormSchema>;
 
 export const emptyVariant = (): VariantForm => ({
-  sku: '', name: '', barcode: '', basePrice: null, moq: 1, unit: 'cái', weightGram: null, lowStockThreshold: 10, allowBackorder: false, isActive: true, sortOrder: 0, priceTiers: [],
+  sku: '', name: '', barcode: '', basePrice: null, unit: 'cái', weightGram: null, lowStockThreshold: 10, allowBackorder: false, isActive: true, sortOrder: 0, priceTiers: [],
 });
 
 /** Form value → API body (variantSchema on the server). */
@@ -72,10 +70,10 @@ export function VariantDialog({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
   const e = formState.errors;
-  const [basePrice, moq, liveTiers] = watch(['basePrice', 'moq', 'priceTiers']);
+  const [basePrice, liveTiers] = watch(['basePrice', 'priceTiers']);
   const tierErr = e.priceTiers?.message ?? e.priceTiers?.root?.message;
   const validTiers = (liveTiers ?? []).filter((t) => Number.isFinite(t.minQty) && Number.isFinite(t.unitPrice));
-  const preview = basePrice != null && Number.isFinite(basePrice) ? [moq, ...validTiers.map((t) => t.minQty)].filter((q) => Number.isFinite(q) && q > 0) : [];
+  const preview = basePrice != null && Number.isFinite(basePrice) ? [1, ...validTiers.map((t) => t.minQty)].filter((q) => Number.isFinite(q) && q > 0) : [];
 
   return (
     <Dialog
@@ -102,11 +100,8 @@ export function VariantDialog({
           <Field label="Quy cách / dung tích" required error={e.name?.message} hint="VD: Chai 500ml, Thùng 24 chai" className="sm:col-span-2">
             <Input {...register('name')} aria-invalid={!!e.name} />
           </Field>
-          <Field label="Giá sỉ cơ bản (VND)" error={e.basePrice?.message} hint="Để trống = Liên hệ báo giá">
+          <Field label="Giá bán lẻ (VND)" error={e.basePrice?.message} hint="Giá khi mua 1 đơn vị. Để trống = liên hệ báo giá">
             <Input type="number" min={0} inputMode="numeric" {...register('basePrice', nullableNumber)} />
-          </Field>
-          <Field label="MOQ (SL tối thiểu)" required error={e.moq?.message}>
-            <Input type="number" min={1} {...register('moq', { valueAsNumber: true })} />
           </Field>
           <Field label="Đơn vị" required error={e.unit?.message}>
             <Input {...register('unit')} />
@@ -132,19 +127,19 @@ export function VariantDialog({
         <div className="rounded-lg border border-line">
           <div className="flex items-center justify-between border-b border-line px-3 py-2">
             <div>
-              <p className="text-sm font-medium">Bậc giá theo số lượng</p>
-              <p className="text-xs text-muted">Số lượng ≥ MOQ, giá giảm dần và thấp hơn giá cơ bản</p>
+              <p className="text-sm font-medium">Giá sỉ theo số lượng</p>
+              <p className="text-xs text-muted">Mua từ số lượng này được giá sỉ; giá giảm dần và thấp hơn giá bán lẻ</p>
             </div>
-            <Button size="sm" variant="secondary" disabled={basePrice == null} onClick={() => tiers.append({ minQty: Math.max(moq || 1, (validTiers.at(-1)?.minQty ?? 0) + 1), unitPrice: Number.NaN })}>
+            <Button size="sm" variant="secondary" disabled={basePrice == null} onClick={() => tiers.append({ minQty: (validTiers.at(-1)?.minQty ?? 1) + 1, unitPrice: Number.NaN })}>
               <Plus className="h-3.5 w-3.5" /> Thêm bậc
             </Button>
           </div>
           <div className="space-y-2 p-3">
-            {!tiers.fields.length && <p className="text-xs text-muted">{basePrice == null ? 'Biến thể liên hệ giá không có bậc giá.' : 'Chưa có bậc giá – áp dụng giá cơ bản cho mọi số lượng.'}</p>}
+            {!tiers.fields.length && <p className="text-xs text-muted">{basePrice == null ? 'Biến thể liên hệ giá không có giá sỉ.' : 'Chưa có giá sỉ – áp dụng giá bán lẻ cho mọi số lượng.'}</p>}
             {tiers.fields.map((f, i) => (
               <div key={f.id} className="flex items-start gap-2">
                 <Field className="flex-1" error={e.priceTiers?.[i]?.minQty?.message}>
-                  <Input type="number" min={1} aria-label="Từ số lượng" placeholder="Từ SL" {...register(`priceTiers.${i}.minQty`, { valueAsNumber: true })} />
+                  <Input type="number" min={2} aria-label="Từ số lượng" placeholder="Từ SL" {...register(`priceTiers.${i}.minQty`, { valueAsNumber: true })} />
                 </Field>
                 <Field className="flex-1" error={e.priceTiers?.[i]?.unitPrice?.message}>
                   <Input type="number" min={0} aria-label="Đơn giá" placeholder="Đơn giá (VND)" {...register(`priceTiers.${i}.unitPrice`, { valueAsNumber: true })} />
@@ -162,7 +157,7 @@ export function VariantDialog({
                   .sort((a, b) => a - b)
                   .map((q) => (
                     <span key={q} className="rounded bg-brand-50 px-1.5 py-0.5 text-brand-800">
-                      ≥{q}: {formatVnd(resolveUnitPrice({ basePrice, moq, tiers: validTiers }, q))}
+                      ≥{q}: {formatVnd(resolveUnitPrice({ basePrice, tiers: validTiers }, q))}
                     </span>
                   ))}
               </div>

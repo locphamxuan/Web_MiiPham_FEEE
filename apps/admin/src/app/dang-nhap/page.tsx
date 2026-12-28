@@ -36,7 +36,7 @@ export default function LoginPage() {
         <div className="mb-6 flex flex-col items-center text-center">
           <XqMark className="h-14 w-14 animate-float text-brand-600" />
           <h1 className="mt-3 text-xl font-semibold">Đăng nhập quản trị</h1>
-          <p className="text-sm text-brand-100">Dành cho nhân viên Công ty XQ</p>
+          <p className="text-sm text-brand-100">Dành cho nhân viên XQ Beauty &amp; Health</p>
         </div>
         <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-card bg-white p-6 text-ink shadow-2xl shadow-brand-950/50">
           {error && <Alert tone="error">{error}</Alert>}

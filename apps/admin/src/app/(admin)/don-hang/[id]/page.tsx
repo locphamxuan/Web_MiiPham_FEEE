@@ -7,7 +7,7 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { ORDER_STATUS_LABEL, ORDER_TRANSITIONS, type OrderStatus, PAYMENT_METHOD_LABEL, Permission } from '@b2b/shared';
+import { ORDER_STATUS_LABEL, ORDER_TRANSITIONS, type OrderStatus, PAYMENT_METHOD_LABEL, Permission, PURCHASE_TYPE_LABEL } from '@b2b/shared';
 import { RequirePerm } from '@/components/forbidden';
 import { StatusTimeline } from '@/components/status-timeline';
 import {
@@ -384,7 +384,7 @@ export default function OrderDetailPage() {
           <Card className="print:hidden">
             <CardHeader
               title="Thanh toán"
-              description={PAYMENT_METHOD_LABEL[o.paymentMethod]}
+              description={`${PURCHASE_TYPE_LABEL[o.purchaseType]} · ${PAYMENT_METHOD_LABEL[o.paymentMethod]}`}
               actions={
                 can(Permission.PaymentWrite) &&
                 o.status !== 'CANCELLED' && (
@@ -394,6 +394,11 @@ export default function OrderDetailPage() {
                 )
               }
             />
+            {o.transferReportedAt && remaining > 0 && (
+              <Alert tone="warning" className="mx-5 mt-4">
+                Khách báo đã chuyển khoản lúc {formatDate(o.transferReportedAt, true)}. Đối chiếu sao kê rồi bấm “Ghi nhận thanh toán”.
+              </Alert>
+            )}
             <DataTable
               rows={o.payments}
               rowKey={(p) => p.id}
