@@ -1,12 +1,11 @@
 'use client';
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { MAX_CART_LINES, MAX_CART_QTY, migrateStoredCart, readCart, writeCart, type StoredLine } from '@/lib/cart-cookie';
 
-/** A cart line stored in the browser. Only ids + qty are kept; prices always come from POST /store/cart/price. */
-export interface CartLine {
-  variantId: string;
-  qty: number;
-  /** Display hints so the cart can render instantly before the server responds. */
+/** A cart line. Only id + qty are stored (cookie); prices always come from POST /store/cart/price. */
+export interface CartLine extends StoredLine {
+  /** Kept in memory only, so a line just added has a name before the server responds. */
   productName?: string;
   productSlug?: string;
   variantName?: string;
@@ -18,71 +17,69 @@ interface CartContextValue {
   lines: CartLine[];
   ready: boolean;
   count: number;
-  add: (line: CartLine) => void;
+  /** Returns false when the cart is full and the line was not added. */
+  add: (line: CartLine) => boolean;
   setQty: (variantId: string, qty: number) => void;
   setNote: (variantId: string, note: string) => void;
   remove: (variantId: string) => void;
   clear: () => void;
 }
 
-const KEY = 'b2b-cart-v1';
 const CartContext = createContext<CartContextValue | null>(null);
 
-function read(): CartLine[] {
-  try {
-    const raw = localStorage.getItem(KEY);
-    const parsed = raw ? (JSON.parse(raw) as CartLine[]) : [];
-    return Array.isArray(parsed) ? parsed.filter((l) => typeof l.variantId === 'string' && Number.isInteger(l.qty) && l.qty > 0) : [];
-  } catch {
-    return [];
-  }
-}
+const clampQty = (qty: number) => Math.max(1, Math.min(MAX_CART_QTY, Math.floor(qty) || 1));
 
 export function CartProvider({ children }: Readonly<{ children: React.ReactNode }>) {
   const [lines, setLines] = useState<CartLine[]>([]);
   const [ready, setReady] = useState(false);
+  const memory = useRef<CartLine[]>([]);
+
+  /** The cookie decides what is in the cart (another tab may have changed it); memory adds names and notes. */
+  const load = useCallback((): CartLine[] => {
+    if (!navigator.cookieEnabled) return memory.current;
+    const known = new Map(memory.current.map((l) => [l.variantId, l]));
+    return readCart().map((l) => ({ ...known.get(l.variantId), ...l }));
+  }, []);
+
+  const save = useCallback((next: CartLine[]) => {
+    memory.current = next;
+    setLines(next);
+    if (navigator.cookieEnabled) writeCart(next);
+  }, []);
 
   useEffect(() => {
-    setLines(read());
+    const sync = () => {
+      memory.current = load();
+      setLines(memory.current);
+    };
+    migrateStoredCart();
+    sync();
     setReady(true);
-    // Keep tabs in sync.
-    const onStorage = (e: StorageEvent) => e.key === KEY && setLines(read());
-    window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
-  }, []);
+    // Cookies have no change event: re-read when the customer comes back to this tab.
+    window.addEventListener('focus', sync);
+    return () => window.removeEventListener('focus', sync);
+  }, [load]);
 
-  const update = useCallback((fn: (prev: CartLine[]) => CartLine[]) => {
-    setLines((prev) => {
-      const next = fn(prev);
-      try {
-        localStorage.setItem(KEY, JSON.stringify(next));
-      } catch {
-        /* storage full / disabled – cart stays in memory */
-      }
-      return next;
-    });
-  }, []);
-
-  const value = useMemo<CartContextValue>(
-    () => ({
+  const value = useMemo<CartContextValue>(() => {
+    const patch = (variantId: string, change: Partial<CartLine>) => save(load().map((l) => (l.variantId === variantId ? { ...l, ...change } : l)));
+    return {
       lines,
       ready,
       count: lines.length,
-      add: (line) =>
-        update((prev) => {
-          const i = prev.findIndex((l) => l.variantId === line.variantId);
-          if (i < 0) return [...prev, line];
-          const copy = [...prev];
-          copy[i] = { ...copy[i]!, ...line, qty: copy[i]!.qty + line.qty };
-          return copy;
-        }),
-      setQty: (variantId, qty) => update((prev) => prev.map((l) => (l.variantId === variantId ? { ...l, qty: Math.max(1, Math.min(1_000_000, Math.floor(qty) || 1)) } : l))),
-      setNote: (variantId, note) => update((prev) => prev.map((l) => (l.variantId === variantId ? { ...l, note } : l))),
-      remove: (variantId) => update((prev) => prev.filter((l) => l.variantId !== variantId)),
-      clear: () => update(() => []),
-    }),
-    [lines, ready, update],
-  );
+      add: (line) => {
+        const current = load();
+        const existing = current.find((l) => l.variantId === line.variantId);
+        if (!existing && current.length >= MAX_CART_LINES) return false;
+        if (existing) patch(line.variantId, { ...line, qty: clampQty(existing.qty + line.qty) });
+        else save([...current, line]);
+        return true;
+      },
+      setQty: (variantId, qty) => patch(variantId, { qty: clampQty(qty) }),
+      setNote: (variantId, note) => patch(variantId, { note }),
+      remove: (variantId) => save(load().filter((l) => l.variantId !== variantId)),
+      clear: () => save([]),
+    };
+  }, [lines, ready, load, save]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
