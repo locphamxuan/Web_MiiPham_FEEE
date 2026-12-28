@@ -1,6 +1,6 @@
-# Web_MiiPham_FEEE – Frontend nền tảng phân phối mỹ phẩm sỉ B2B
+# Web_MiiPham_FEEE – Frontend XQ Beauty & Health (mỹ phẩm, thực phẩm chức năng, sâm Hàn Quốc)
 
-- `apps/web` – Website khách hàng (storefront): danh mục, chi tiết sản phẩm, giỏ hàng, đặt hàng sỉ / yêu cầu báo giá, tài khoản, tra cứu đơn, tin tức.
+- `apps/web` – Website khách hàng (storefront): danh mục, chi tiết sản phẩm, giỏ hàng, mua lẻ / mua sỉ / đặt qua Zalo, tài khoản, tra cứu đơn, tin tức.
 - `apps/admin` – Admin Dashboard: tổng quan, sản phẩm, tồn kho, nhà cung cấp, đơn hàng, báo giá, khách hàng, nội dung, AI marketing, nhân viên, cài đặt.
 - `packages/shared` – schema/trạng thái/phân quyền dùng chung (bản sao giống hệt trong repo BE).
 
