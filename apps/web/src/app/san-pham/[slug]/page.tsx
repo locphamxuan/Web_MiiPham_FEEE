@@ -96,7 +96,6 @@ export default async function ProductPage({ params }: Readonly<Props>) {
           highPrice: Math.max(...prices),
           offerCount: p.variants.length,
           availability: AVAILABILITY[p.stockStatus],
-          eligibleQuantity: p.minMoq ? { '@type': 'QuantitativeValue', minValue: p.minMoq } : undefined,
         }
       : undefined,
   };

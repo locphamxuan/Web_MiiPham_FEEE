@@ -9,6 +9,7 @@ import { Alert, Button, Card, CardBody, CardHeader, Field, Input, LoadingBlock, 
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useMut } from '@/lib/hooks';
+import { TelegramCard } from './_telegram-card';
 
 // Mirrors SETTING_SCHEMAS in apps/api/src/modules/settings/settings.service.ts
 const companySchema = z.object({
@@ -27,7 +28,7 @@ const bankSchema = z.object({
 const notifySchema = z.object({ emails: z.array(z.string().trim().email('Email không hợp lệ')).max(10, 'Tối đa 10 email') });
 const socialSchema = z.object({ facebook: z.string().trim().max(300), instagram: z.string().trim().max(300), zalo: z.string().trim().max(300) });
 
-type Settings = { company?: z.infer<typeof companySchema>; bank?: z.infer<typeof bankSchema>; orderNotifyEmails?: string[]; social?: z.infer<typeof socialSchema> };
+type Settings = { company?: z.infer<typeof companySchema>; bank?: z.infer<typeof bankSchema>; orderNotifyEmails?: string[]; telegramChatIds?: string[]; social?: z.infer<typeof socialSchema> };
 
 function SettingCard<T extends FieldValues>({
   title,
@@ -82,6 +83,7 @@ export default function SettingsPage() {
   const c = data.company;
   const b = data.bank;
   const s = data.social;
+  const sampleBank = !b?.accountNo || /^0+$/.test(b.accountNo);
 
   return (
     <RequirePerm perm={Permission.DashboardView}>
@@ -106,7 +108,7 @@ export default function SettingsPage() {
               <Field label="Tên doanh nghiệp" required className="sm:col-span-2" error={e.name?.message}>
                 <Input {...register('name')} />
               </Field>
-              <Field label="Điện thoại / hotline" error={e.phone?.message}>
+              <Field label="Điện thoại / hotline" hint="Nhiều số: cách nhau bằng dấu gạch nối, VD: 0903 066 233 - 0989 024 736" error={e.phone?.message}>
                 <Input {...register('phone')} />
               </Field>
               <Field label="Email liên hệ" error={e.email?.message}>
@@ -123,7 +125,7 @@ export default function SettingsPage() {
         </SettingCard>
         <SettingCard
           title="Tài khoản ngân hàng"
-          description="Dùng tạo mã VietQR cho đơn chuyển khoản"
+          description={sampleBank ? 'Đang là tài khoản mẫu nên khách chưa thấy mã QR. Hãy nhập tài khoản thật.' : 'Dùng tạo mã VietQR cho đơn chuyển khoản'}
           settingKey="bank"
           schema={bankSchema}
           canEdit={canEdit}
@@ -149,7 +151,7 @@ export default function SettingsPage() {
         </SettingCard>
         <SettingCard
           title="Email nhận thông báo"
-          description="Nhận email khi có đơn hàng hoặc yêu cầu báo giá mới"
+          description="Nhận email khi có đơn hàng, yêu cầu mua sỉ mới hoặc khách báo đã chuyển khoản"
           settingKey="orderNotifyEmails"
           schema={notifySchema}
           canEdit={canEdit}
@@ -162,6 +164,7 @@ export default function SettingsPage() {
             </Field>
           )}
         </SettingCard>
+        <TelegramCard chatIds={data.telegramChatIds ?? []} canEdit={canEdit} />
         <SettingCard
           title="Mạng xã hội"
           description="Liên kết hiển thị trên website"
@@ -179,8 +182,8 @@ export default function SettingsPage() {
               <Field label="Instagram">
                 <Input {...register('instagram')} placeholder="https://instagram.com/..." />
               </Field>
-              <Field label="Zalo">
-                <Input {...register('zalo')} placeholder="https://zalo.me/..." />
+              <Field label="Zalo" hint="Số điện thoại hoặc link; dùng cho mọi nút Zalo trên website">
+                <Input {...register('zalo')} placeholder="0903066233 hoặc https://zalo.me/..." />
               </Field>
             </div>
           )}

@@ -28,6 +28,6 @@
 ## Rules to preserve
 
 - Never compute final prices/totals on the client – always use the API (`POST /store/cart/price`, order/quote responses). Client-side `resolveUnitPrice` is preview only.
-- Quantity must respect MOQ; show API validation messages (Vietnamese) to the user.
+- There is no minimum order quantity (retail starts at 1 item); show API validation messages (Vietnamese) to the user.
 - The storefront must never display cost prices, suppliers, exact stock or internal notes (the store API does not return them – don't add workarounds).
 - AI-generated marketing content is a draft until approved by someone with `marketing.approve`; the UI hides actions the current staff user lacks permission for, but the API is the authority.

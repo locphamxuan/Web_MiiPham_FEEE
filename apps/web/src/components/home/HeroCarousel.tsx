@@ -47,7 +47,7 @@ export function HeroCarousel({ banners, ctaLabel }: Readonly<{ banners: Banner[]
             aria-hidden={i !== index}
             className={cn('absolute inset-0 transition-opacity duration-700', i === index ? 'opacity-100' : 'pointer-events-none opacity-0')}
           >
-            <Img src={b.imageUrl} alt="" fill preload={i === 0} sizes="(min-width: 1280px) 1240px, 100vw" className={cn('object-cover', i === index && 'animate-kenburns')} />
+            <Img src={b.imageUrl} alt="" fill preload={i === 0} sizes="(min-width: 1280px) 1240px, 100vw" className={cn('object-cover object-[72%_center] sm:object-center', i === index && 'animate-kenburns')} />
             <div className="absolute inset-0 bg-brand-950/45 sm:bg-transparent sm:bg-gradient-to-r sm:from-brand-950/75 sm:via-brand-950/35 sm:to-transparent" />
             <div className="absolute inset-0 flex items-end pb-16 sm:items-center sm:pb-0">
               <div className="max-w-xl px-6 sm:px-18">

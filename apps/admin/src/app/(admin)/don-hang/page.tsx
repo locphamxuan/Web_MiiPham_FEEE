@@ -4,7 +4,7 @@ import { ReceiptText, Search, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { ORDER_STATUS_LABEL, OrderStatus, PAYMENT_STATUS_LABEL, Permission } from '@b2b/shared';
+import { ORDER_STATUS_LABEL, OrderStatus, PAYMENT_STATUS_LABEL, Permission, PURCHASE_TYPE_LABEL } from '@b2b/shared';
 import { RequirePerm } from '@/components/forbidden';
 import { Button, Card, DataTable, EmptyState, Input, PageHeader, Pagination, Select, StatusBadge, Tabs, Toolbar } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -33,7 +33,7 @@ export default function OrdersPage() {
 
   return (
     <RequirePerm perm={Permission.OrderRead}>
-      <PageHeader title="Đơn hàng" description="Đơn đặt sỉ từ website, từ báo giá và do nhân viên tạo" />
+      <PageHeader title="Đơn hàng" description="Đơn mua lẻ, mua sỉ từ website, từ báo giá và do nhân viên tạo" />
       <Card>
         <div className="border-b border-line px-5 pt-3 pb-2">
           <Tabs
@@ -91,7 +91,9 @@ export default function OrdersPage() {
                   <Link href={`/don-hang/${o.id}`} className="font-medium text-brand-700 hover:underline">
                     {o.code}
                   </Link>
-                  <span className="block text-[11px] text-muted">{SOURCE_LABEL[o.source]}</span>
+                  <span className="block text-[11px] text-muted">
+                    {PURCHASE_TYPE_LABEL[o.purchaseType]} · {SOURCE_LABEL[o.source]}
+                  </span>
                 </div>
               ),
             },
@@ -112,7 +114,16 @@ export default function OrdersPage() {
             { key: 'lines', header: 'Dòng', render: (o) => o._count?.items ?? '—', className: 'tabular-nums text-muted' },
             { key: 'total', header: 'Tổng tiền', render: (o) => <span className="font-medium">{formatVnd(o.total)}</span>, className: 'text-right tabular-nums', headerClassName: 'text-right' },
             { key: 'status', header: 'Trạng thái', render: (o) => <StatusBadge kind="order" status={o.status} /> },
-            { key: 'pay', header: 'Thanh toán', render: (o) => <StatusBadge kind="payment" status={o.paymentStatus} /> },
+            {
+              key: 'pay',
+              header: 'Thanh toán',
+              render: (o) => (
+                <div>
+                  <StatusBadge kind="payment" status={o.paymentStatus} />
+                  {o.transferReportedAt && o.paymentStatus !== 'PAID' && <span className="mt-1 block text-[11px] font-medium text-amber-700">Khách báo đã chuyển</span>}
+                </div>
+              ),
+            },
           ]}
         />
         {data && <Pagination page={data.page} totalPages={data.totalPages} total={data.total} onChange={setPage} />}

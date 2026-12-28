@@ -2,8 +2,9 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Phone } from 'lucide-react';
 import { serverApi } from '@/lib/server-api';
-import { CONTACT, formatPhone } from '@/lib/contact';
-import type { CategoryNode, StoreSettings } from '@/lib/types';
+import { splitPhones, zaloContact } from '@/lib/contact';
+import { getStoreSettings } from '@/lib/store-settings';
+import type { CategoryNode } from '@/lib/types';
 import { SearchBox } from './SearchBox';
 import { CartButton } from './CartButton';
 import { AccountMenu } from './AccountMenu';
@@ -20,10 +21,11 @@ export async function Header() {
   const [t, categories, settings] = await Promise.all([
     getTranslations('header'),
     serverApi<CategoryNode[]>('/store/categories', { revalidate: 300 }),
-    serverApi<StoreSettings>('/store/settings', { revalidate: 300 }),
+    getStoreSettings(),
   ]);
   const cats = categories ?? [];
-  const phone = settings?.company?.phone;
+  const phones = splitPhones(settings?.company?.phone);
+  const zalo = zaloContact(settings?.social?.zalo);
 
   // md:-top-9 lets the 2.25rem top bar scroll away while the rest of the header stays pinned.
   return (
@@ -32,14 +34,19 @@ export async function Header() {
         <div className="mx-auto flex h-9 max-w-7xl items-center justify-between gap-4 px-4 text-xs sm:px-6">
           <p className="truncate">{t('topbar')}</p>
           <div className="flex shrink-0 items-center gap-5">
-            {phone && (
-              <a href={`tel:${phone.replace(/\s/g, '')}`} className="inline-flex items-center gap-1.5 hover:text-white">
+            {phones.length > 0 && (
+              <p className="inline-flex items-center gap-2.5">
                 <Phone className="size-3.5" aria-hidden />
-                {t('hotline', { phone })}
-              </a>
+                <span className="sr-only">{t('hotline')}</span>
+                {phones.map((p) => (
+                  <a key={p.href} href={p.href} className="tabular-nums hover:text-white">
+                    {p.label}
+                  </a>
+                ))}
+              </p>
             )}
-            <a href={CONTACT.zaloUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white">
-              Zalo <span className="tabular-nums">{formatPhone(CONTACT.zaloPhone)}</span>
+            <a href={zalo.url} target="_blank" rel="noopener noreferrer" className="hidden tabular-nums hover:text-white lg:inline">
+              {zalo.label}
             </a>
             <Link href="/tra-cuu-don-hang" className="hover:text-white">
               {t('orderLookup')}
@@ -52,7 +59,7 @@ export async function Header() {
       </div>
 
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 md:h-20 md:gap-6">
-        <MobileMenu categories={cats} phone={phone} />
+        <MobileMenu categories={cats} phones={phones} />
         <Logo />
         <div className="hidden flex-1 md:block">
           <SearchBox />

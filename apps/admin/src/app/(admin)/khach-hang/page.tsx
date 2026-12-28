@@ -39,7 +39,7 @@ export default function CustomersPage() {
     <RequirePerm perm={Permission.CustomerRead}>
       <PageHeader
         title="Khách hàng"
-        description="Khách sỉ, đại lý, spa/salon và lead từ yêu cầu báo giá"
+        description="Khách lẻ, khách sỉ, đại lý, spa/salon và lead từ yêu cầu báo giá"
         actions={
           can(Permission.CustomerWrite) && (
             <Button onClick={() => setCreate(true)}>

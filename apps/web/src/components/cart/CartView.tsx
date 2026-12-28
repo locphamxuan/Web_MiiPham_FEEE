@@ -34,7 +34,7 @@ export function CartView() {
   }
 
   const priced = new Map((data?.items ?? []).map((i) => [i.variantId, i]));
-  const problemText = (l: PricedLine) => l.problems.map((p) => t(`problem_${p}`, { moq: l.moq }));
+  const problemText = (l: PricedLine) => l.problems.map((p) => t(`problem_${p}`));
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
@@ -42,7 +42,7 @@ export function CartView() {
         {lines.map((line) => {
           const p = priced.get(line.variantId);
           const problems = p ? problemText(p) : [];
-          const name = p?.productName ?? line.productName ?? line.variantId;
+          const name = p?.productName ?? line.productName ?? '…';
           const slug = p?.productSlug || line.productSlug;
           const image = p?.image ?? line.image;
           return (
@@ -70,7 +70,7 @@ export function CartView() {
                 </div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <QuantityInput value={line.qty} onChange={(v) => setQty(line.variantId, v)} min={p?.moq ?? 1} invalid={p?.problems.includes('BELOW_MOQ')} label={`${tp('quantity')}: ${name}`} />
+                    <QuantityInput value={line.qty} onChange={(v) => setQty(line.variantId, v)} label={`${tp('quantity')}: ${name}`} />
                     {p && <StockBadge status={p.stockStatus} className="hidden sm:inline-flex" />}
                   </div>
                   <div className="text-right">
@@ -89,11 +89,6 @@ export function CartView() {
                     {problems.map((msg) => (
                       <li key={msg} className="flex items-center gap-1.5 text-xs text-red-600">
                         <AlertCircle className="size-3.5" aria-hidden /> {msg}
-                        {p?.problems.includes('BELOW_MOQ') && msg === t('problem_BELOW_MOQ', { moq: p.moq }) && (
-                          <button type="button" onClick={() => setQty(line.variantId, p.moq)} className="ml-1 font-medium text-brand-700 underline">
-                            {t('fixMoq')}
-                          </button>
-                        )}
                       </li>
                     ))}
                   </ul>
@@ -146,12 +141,12 @@ export function CartView() {
             </Button>
           )}
           {data?.canRequestQuote && !loading ? (
-            <LinkButton href="/thanh-toan?mode=rfq" variant="outline" size="lg" className="w-full">
-              {t('requestQuote')}
+            <LinkButton href="/thanh-toan?mode=zalo" variant="outline" size="lg" className="w-full">
+              {t('wholesale')}
             </LinkButton>
           ) : (
             <Button variant="outline" size="lg" className="w-full" disabled>
-              {t('requestQuote')}
+              {t('wholesale')}
             </Button>
           )}
         </div>

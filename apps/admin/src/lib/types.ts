@@ -1,4 +1,4 @@
-import type { AdCallToAction, AdCampaignStatus, AdObjective, GoodsReceiptStatus, OrderStatus, PaymentMethod, PaymentStatus, ProductStatus, QuoteStatus, RfqStatus, SocialChannel, SocialPostStatus } from '@b2b/shared';
+import type { AdCallToAction, AdCampaignStatus, AdObjective, GoodsReceiptStatus, OrderStatus, PaymentMethod, PaymentStatus, PostTopic, ProductStatus, PurchaseType, QuoteStatus, RfqStatus, SocialChannel, SocialPostStatus } from '@b2b/shared';
 
 export interface Paginated<T> {
   items: T[];
@@ -79,7 +79,6 @@ export interface Variant {
   name: string;
   barcode: string | null;
   basePrice: number | null;
-  moq: number;
   unit: string;
   weightGram: number | null;
   stockOnHand: number;
@@ -223,6 +222,9 @@ export interface OrderListItem {
   status: OrderStatus;
   paymentStatus: PaymentStatus;
   paymentMethod: PaymentMethod;
+  purchaseType: PurchaseType;
+  /** The customer says the amount still due has been transferred; staff check the bank statement. */
+  transferReportedAt: string | null;
   fullName: string;
   phone: string;
   companyName: string | null;
@@ -414,6 +416,7 @@ export interface CmsPost {
   excerpt: string | null;
   content?: string;
   coverUrl: string | null;
+  topic: PostTopic | null;
   status: ContentStatus;
   publishedAt: string | null;
   updatedAt: string;

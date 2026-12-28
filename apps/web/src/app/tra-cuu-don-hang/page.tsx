@@ -3,7 +3,7 @@ import { OrderLookup } from '@/components/order/OrderLookup';
 
 export const metadata: Metadata = {
   title: 'Tra cứu đơn hàng',
-  description: 'Tra cứu tình trạng đơn hàng sỉ bằng mã đơn hàng và số điện thoại.',
+  description: 'Tra cứu tình trạng đơn hàng bằng mã đơn hàng và số điện thoại.',
   alternates: { canonical: '/tra-cuu-don-hang' },
 };
 

@@ -45,7 +45,7 @@ export default function DashboardPage() {
   if (home !== '/') return <LoadingBlock />;
   return (
     <RequirePerm perm={Permission.DashboardView}>
-      <PageHeader title="Bảng điều khiển" description="Tình hình kinh doanh sỉ hôm nay" actions={can(Permission.ReportView) && <DateRangeFilter value={range} onChange={setRange} />} />
+      <PageHeader title="Bảng điều khiển" description="Tình hình kinh doanh hôm nay" actions={can(Permission.ReportView) && <DateRangeFilter value={range} onChange={setRange} />} />
       {overview.isLoading || !d ? (
         <LoadingBlock />
       ) : (
