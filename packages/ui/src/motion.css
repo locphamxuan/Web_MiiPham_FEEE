@@ -87,10 +87,12 @@
 }
 
 /* Light sweep across a surface when it (or its parent `group`) is hovered. */
-@utility sheen {
-  position: relative;
-  overflow: hidden;
-  &::after {
+@layer components {
+  .sheen {
+    position: relative;
+    overflow: hidden;
+  }
+  .sheen::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -98,8 +100,8 @@
     background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.4) 50%, transparent 60%);
     translate: -100% 0;
   }
-  &:hover::after,
-  .group:hover &::after {
+  .sheen:hover::after,
+  .group:hover .sheen::after {
     translate: 100% 0;
     transition: translate 0.8s var(--ease-soft);
   }
