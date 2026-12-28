@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { POST_TOPIC_LABEL } from '@b2b/shared';
 import type { PostSummary } from '@/lib/types';
 import { Img } from '@/components/ui/Img';
 import { formatDate } from '@/lib/format';
@@ -20,9 +21,12 @@ export function PostCard({ post, as: Heading = 'h3', readMore, sizes }: PostCard
         {post.coverUrl && <Img src={post.coverUrl} alt="" fill sizes={sizes} className="object-cover transition-transform duration-500 group-hover:scale-105" />}
       </div>
       <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <time dateTime={post.publishedAt ?? undefined} className="text-xs tabular-nums text-muted">
-          {formatDate(post.publishedAt)}
-        </time>
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+          {post.topic && <span className="rounded-full bg-brand-50 px-2 py-0.5 font-medium text-brand-700">{POST_TOPIC_LABEL[post.topic]}</span>}
+          <time dateTime={post.publishedAt ?? undefined} className="tabular-nums">
+            {formatDate(post.publishedAt)}
+          </time>
+        </p>
         <Heading className="mt-1.5 line-clamp-2 font-semibold leading-snug text-ink group-hover:text-brand-700">
           <Link
             href={`/tin-tuc/${post.slug}`}
